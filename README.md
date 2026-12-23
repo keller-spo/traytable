@@ -1,0 +1,75 @@
+# TrayTable
+
+**An offline alternative to Tinkercad Circuits.** Build Arduino circuits on a breadboard, write the code and run it with no internet. The whole app is one HTML file.
+
+![A shift register circuit running in TrayTable](docs/screenshot.png)
+
+## Get it
+
+1. Download [`TrayTable.html`](TrayTable.html) (use the download button at the top right of the file view).
+2. Open it in Chrome, Edge, Firefox or Safari. On Android, open it with Chrome.
+3. Press **Run**.
+
+There is nothing to install and no account. Circuits autosave in the browser, and **Save** gives you a file you can keep or share.
+
+## What it does
+
+- **Boards:** Uno, Nano, Mega 2560, Leonardo and Micro, plus mini, half and full-size breadboards.
+- **Parts:** 76 more, including almost everything in the common "Most Complete" Uno starter kits: 1602 LCD, keypad, joystick, rotary encoder, servo, stepper, relay, 7-segment displays, LED matrix, RFID, clock module, gyro, DHT11, ultrasonic, motion and IR remote.
+- **Chips:** 74HC595, L293D, 555, op-amp, comparator, optocoupler, logic gates, flip-flops and counters.
+- **Instruments:** multimeter, oscilloscope, function generator and bench supply.
+- **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
+- **Real circuit maths:** currents and voltages are solved, so a missing resistor burns out the LED and a floating pin reads random values.
+- **Tidy wiring:** wires route themselves around the boards at right angles. Drag one to bend it, and pick from ten colours.
+
+There are 23 examples to start from.
+
+## Libraries
+
+Servo, LiquidCrystal, LiquidCrystal_I2C, Keypad, Stepper, DHT, Adafruit_NeoPixel, IRremote, LedControl, MFRC522, RTClib, SPI, Wire and EEPROM. Each one is reimplemented for the simulator and covers the commonly used functions, not every function.
+
+## How code runs
+
+Sketches are translated to JavaScript with the sizes used on 8-bit boards, so `int` is 16-bit and `60 * 1000` overflows just as it does on a real Uno.
+
+Not supported yet:
+
+- Classes, pointers, templates and references to simple variables
+- Direct register access such as `PORTB`
+- More than one programmable board in a circuit
+- Block coding, a schematic view and 32-bit boards such as ESP32
+
+Always check a circuit on real hardware before relying on it.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Enter | Run or stop |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| R | Rotate |
+| Ctrl+D | Duplicate |
+| Delete | Delete |
+| F | Fit to screen |
+| 1 to 9, 0 | Colour of the selected wire |
+| F8, F10 | Continue, step (when paused) |
+
+## Develop
+
+Needs only Node.js.
+
+```
+npm test        # compiler, circuit and library tests
+npm run build   # rebuilds TrayTable.html and index.html
+```
+
+| File | Purpose |
+| --- | --- |
+| `src/lang.js` | Sketch compiler |
+| `src/sim.js` | Circuit solver and runtime |
+| `src/parts.js` | Parts: drawing, pins and electrical behaviour |
+| `src/ui.js` | Editor, wiring and run loop |
+
+## Licence
+
+MIT. TrayTable is an independent project with its own code and artwork. It is not affiliated with or endorsed by Autodesk or Arduino. Tinkercad is a trademark of Autodesk, and Arduino is a trademark of Arduino SA.

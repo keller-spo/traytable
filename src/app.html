@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TrayTable: offline Arduino circuit simulator</title>
+<meta name="description" content="Build Arduino circuits, write the code and run it with no internet. Free and open source.">
+<meta name="theme-color" content="#f6f7f9">
+<!--PWA-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2330'/%3E%3Cpath d='M8 21v-8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8' fill='none' stroke='%23ffb020' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='22' r='3' fill='%23fff'/%3E%3Ccircle cx='24' cy='22' r='3' fill='%23fff'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem('tt-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<section id="stage">
+  <svg id="cv" tabindex="0" aria-label="Circuit workspace"><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r=".95" class="dot"/></pattern></defs><g id="w"><rect x="-20000" y="-20000" width="40000" height="40000" fill="url(#gr)"/><g id="lU"></g><g id="lP"></g><g id="lW"></g><g id="lO"></g></g></svg>
+  <div id="hint" role="status"></div>
+  <div id="notes"></div>
+</section>
+<header id="top">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1b2330"/><path d="M8 21v-8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="22" r="3" fill="#fff"/><circle cx="24" cy="22" r="3" fill="#fff"/></svg>
+  <input id="name" aria-label="Project name" spellcheck="false" maxlength="60">
+  <button id="bMenu" class="ib" aria-label="Menu" aria-expanded="false" data-i="menu"></button>
+  <div id="menu"><button id="bEx" data-i="grid">Examples</button><button id="bNew" data-i="file">New</button><button id="bOpen" data-i="open">Open</button><button id="bSave" data-i="save">Save</button><button id="bBom" data-i="list">Parts list</button><button id="bTheme" data-i="moon">Theme</button><button id="bSound" data-i="sound" aria-pressed="true">Sound</button></div>
+  <input type="file" id="file" accept=".json,.ino,.txt,application/json" hidden>
+  <button id="bRun"><span id="runI"></span><span id="runT">Run</span></button>
+</header>
+<div id="tools"><button id="bUndo" class="ib" data-i="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button><button id="bRedo" class="ib" data-i="redo" aria-label="Redo" title="Redo (Ctrl+Y)"></button><i></i><button id="bRot" class="ib" data-i="rotate" aria-label="Rotate" title="Rotate (R)"></button><button id="bDup" class="ib" data-i="copy" aria-label="Duplicate" title="Duplicate (Ctrl+D)"></button><button id="bDel" class="ib" data-i="trash" aria-label="Delete" title="Delete (Del)"></button></div>
+<div id="zoom"><button id="zO" class="ib" data-i="minus" aria-label="Zoom out"></button><button id="zF" class="ib" data-i="fit" aria-label="Fit to screen" title="Fit (F)"></button><button id="zI" class="ib" data-i="plus" aria-label="Zoom in"></button></div>
+<div id="insp" hidden></div>
+<aside id="tray"><button id="grab" aria-label="Show all parts"></button><div class="fr"><input id="find" type="search" placeholder="Search parts" aria-label="Search parts"></div><div id="cats" role="tablist"></div><div id="trayL"></div></aside>
+<section id="side"><div id="rs" title="Drag to resize"></div>
+  <div id="codeP"><div class="ph"><b>Code</b><span id="bname"></span><span class="sp"></span><button id="bIno" class="lnk">Export .ino</button></div>
+    <div id="ed"><div id="gut" title="Click a line number to pause there"></div><div id="edw"><pre id="hl" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Sketch code" wrap="off"></textarea></div></div>
+    <div id="dbg" hidden><div class="dr"><b id="dbL"></b><span class="sp"></span><button id="bStep">Step</button><button id="bCont">Continue</button></div><div id="dbV"></div></div>
+    <div id="stat" role="status"></div></div>
+  <div id="serP"><div class="ph"><b>Serial monitor</b><span class="sp"></span><button id="bPlot" class="lnk" aria-pressed="false">Graph</button><button id="bClr" class="lnk">Clear</button></div>
+    <pre id="ser"></pre><canvas id="plot" hidden></canvas>
+    <form id="serF"><input id="serI" placeholder="Send to the board" aria-label="Send to the board" autocomplete="off" autocapitalize="off"><button class="ib" data-i="send" aria-label="Send"></button></form></div>
+</section>
+<nav id="tabs"><button data-v="circuit" class="on" data-i="circuit">Circuit</button><button data-v="code" data-i="code">Code</button><button data-v="serial" data-i="serial">Serial</button></nav>
+<dialog id="dEx"><div class="dh"><h2>Examples</h2><button class="ib" data-i="x" data-close aria-label="Close"></button></div><div id="exL"></div></dialog>
+<dialog id="dBom"><div class="dh"><h2>Parts list</h2><button class="ib" data-i="x" data-close aria-label="Close"></button></div><div id="bomL"></div><button id="bCsv" class="wide">Download as CSV</button></dialog>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
