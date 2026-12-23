@@ -1,9 +1,9 @@
 /* Editor, wiring, and run loop */
 (() => {
   const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg', U = 10;
-  const cv = $('#cv'), W = $('#w'), lU = $('#lU'), lP = $('#lP'), lW = $('#lW'), lO = $('#lO'), code = $('#code');
+  const cv = $('#cv'), W = $('#w'), lU = $('#lU'), lP = $('#lP'), lW = $('#lW'), lL = $('#lL'), lO = $('#lO'), code = $('#code');
   const WIRE = [['Red', '#d8443a'], ['Black', '#22282a'], ['Yellow', '#efc22f'], ['Green', '#3fae5a'], ['Blue', '#3f7fe0'], ['Orange', '#ee8a2c'], ['White', '#e9ecea'], ['Purple', '#9a5fd0'], ['Teal', '#2bb5b0'], ['Brown', '#96653a']];
-  const IC = { menu: 'M4 6h16M4 12h16M4 18h16', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', file: 'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6', open: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', save: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16', list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sound: 'M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', mute: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3', redo: 'M16 5l4 4-4 4M20 9H10a5.500 5.500 0 0 0 0 11h3', rotate: 'M19.500 12a7.500 7.500 0 1 1-2.500-5.600M19.500 3.500v4h-4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14', fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', send: 'M4 12h15M13 6l6 6-6 6', circuit: 'M5 17V10a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7M5 20a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3M19 20a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3', code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16', serial: 'M4 5h16v14H4zM7.500 9.500l3 2.500-3 2.500M13 15h4', x: 'M6 6l12 12M18 6L6 18', play: 'M7 4.500v15l12-7.500z', stop: 'M6 6h12v12H6z' };
+  const IC = { menu: 'M4 6h16M4 12h16M4 18h16', grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z', file: 'M6 3h8l4 4v14H6zM14 3v4h4M12 11v6M9 14h6', open: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', save: 'M12 4v11M7.5 10.5L12 15l4.5-4.5M4 19h16', list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', moon: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', sound: 'M4 9.5v5h3.5L12 18.5v-13L7.500 9.5zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11', mute: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5', undo: 'M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-3', redo: 'M16 5l4 4-4 4M20 9H10a5.500 5.500 0 0 0 0 11h3', rotate: 'M19.500 12a7.500 7.500 0 1 1-2.500-5.600M19.500 3.500v4h-4', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', minus: 'M5 12h14', plus: 'M5 12h14M12 5v14', fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', send: 'M4 12h15M13 6l6 6-6 6', circuit: 'M5 17V10a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v7M5 20a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3M19 20a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3', code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16', serial: 'M4 5h16v14H4zM7.500 9.500l3 2.500-3 2.500M13 15h4', x: 'M6 6l12 12M18 6L6 18', tidy: 'M4 6h6a3 3 0 0 1 3 3v6a3 3 0 0 0 3 3h4M4 18h4M16 6h4M17 3.500L20 6l-3 2.500', bg: 'M4 4h16v16H4zM4 12h16M12 4v16', play: 'M7 4.500v15l12-7.500z', stop: 'M6 6h12v12H6z' };
   const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`; document.querySelectorAll('[data-i]').forEach(b => b.insertAdjacentHTML('afterbegin', icon(b.dataset.i)));
   const mob = () => innerWidth <= 880, bps = new Set();
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
@@ -15,47 +15,42 @@
   const pos = t => { const c = part(t[0]); return c && PARTS[c.t].pin[t[1]] && pinXY(c, PARTS[c.t].pin[t[1]]); };
   const boxOf = (c, b = PARTS[c.t].box) => { const p = rot(b[0], b[1], c.r), q = rot(b[2], b[3], c.r); return [c.x + Math.min(p[0], q[0]), c.y + Math.min(p[1], q[1]), c.x + Math.max(p[0], q[0]), c.y + Math.max(p[1], q[1])]; };
   // ---------- history
-  const snap = () => JSON.stringify({ name: doc.name, parts: doc.parts, wires: doc.wires, code: doc.code });
+  const snap = () => JSON.stringify({ name: doc.name, parts: doc.parts, wires: doc.wires.map(({ id, a, b, m, s, c }) => ({ id, a, b, m, s, c })), code: doc.code });
   function commit() { const s = snap(); if (s === last) return; undo.push(last); if (undo.length > 120) undo.shift(); redo = []; last = s; store.set('traytable', s); btns(); check(); }
   function restore(s) { doc = JSON.parse(s); last = s; sel = null; code.value = doc.code; $('#name').value = doc.name; store.set('traytable', s); render(); paint(); btns(); check(); }
   function btns() { $('#bUndo').disabled = !undo.length; $('#bRedo').disabled = !redo.length; const c = sel && sel.k === 'p'; $('#bRot').disabled = $('#bDup').disabled = !c; $('#bDel').disabled = !sel; }
-  function load(d, fit = true) { stop(); if (doc) undo.push(snap()); redo = []; doc = d; doc.parts.forEach(c => { const D = PARTS[c.t]; c.p ||= {}; for (const k in D.props || {}) c.p[k] ??= D.props[k].d; c.r ||= 0; }); last = snap(); store.set('traytable', last); sel = null; wiring = null; code.value = doc.code; code.scrollTop = 0; $('#name').value = doc.name; $('#notes').textContent = ''; render(); paint(); btns(); check(); if (fit) fitView(); }
+  function load(d, fit = true) { stop(); if (doc) undo.push(snap()); redo = []; doc = d; doc.parts.forEach(c => { const D = PARTS[c.t]; c.p ||= {}; for (const k in D.props || {}) c.p[k] ??= D.props[k].d; c.r ||= 0; }); doc.wires.forEach(w => { w.m ||= []; if (w.s === undefined) w.s = w.m.length ? null : 'short'; }); reroute(doc.wires.filter(w => w.s && w.s !== 'line' && !w.m.length)); sel = null; wiring = null; hov = null; last = snap(); store.set('traytable', last); code.value = doc.code; code.scrollTop = 0; $('#name').value = doc.name; $('#notes').textContent = ''; render(); paint(); btns(); check(); if (fit) fitView(); }
   // ---------- view
-  const applyView = () => W.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.z})`);
+  const applyView = () => { W.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.z})`); if (doc && sel && sel.k === 'w') overlay(); };
   const toW = (x, y) => { const r = cv.getBoundingClientRect(); return [(x - r.left - view.x) / view.z / U, (y - r.top - view.y) / view.z / U]; };
-  function area() { const r = cv.getBoundingClientRect(); if (mob()) { const t = $('#tray').getBoundingClientRect(); return [12, 118, r.width - 12, (R || !t.height ? r.height - 80 : Math.min(t.top, r.height - 190)) - 12]; } return [262, 126, r.width - $('#side').offsetWidth - 26, r.height - 22]; }
+  function area() { const r = cv.getBoundingClientRect(); if (mob()) { const t = $('#tray').getBoundingClientRect(); return [12, 118, r.width - 12, R || !t.height ? r.height - 92 : Math.min(t.top, r.height - 190) - 104]; } return [262, 126, r.width - $('#side').offsetWidth - 26, r.height - 104]; }
   function fitView() {
     const r = cv.getBoundingClientRect(); if (!r.width) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const ex = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); };
     for (const p of doc.parts) { const q = boxOf(p); ex(q[0], q[1]); ex(q[2], q[3]); } for (const w of doc.wires) for (const q of route(w)) ex(q[0], q[1]); if (a > c) { a = b = 0; c = 60; d = 24; }
     const [x0, y0, x1, y1] = area(), z = Math.min((x1 - x0) / ((c - a + 1.5) * U), (y1 - y0) / ((d - b + 1.5) * U), 2.4); view.z = Math.max(.1, z); view.x = (x0 + x1 - (c + a) * U * view.z) / 2; view.y = (y0 + y1 - (d + b) * U * view.z) / 2; applyView();
   }
   function zoomAt(x, y, f) { const r = cv.getBoundingClientRect(), z = Math.max(.1, Math.min(8, view.z * f)); f = z / view.z; x -= r.left; y -= r.top; view.x = x - (x - view.x) * f; view.y = y - (y - view.y) * f; view.z = z; applyView(); }
-  // ---------- wire routing: each wire gets its own lane around the boards, with right angles
-  let lanes = new Map();
-  const exitDir = t => { const c = part(t[0]), D = PARTS[c.t], p = D.pin[t[1]]; let v; if (D.bb) v = p.y < D.box[3] / 2 ? [0, -1] : [0, 1]; else if (p.d === 2) v = [-1, 0]; else if (p.d === 3) v = [1, 0]; else if (p.d) v = [0, p.d]; else v = p.y - D.box[1] < D.box[3] - p.y ? [0, -1] : [0, 1]; return rot(v[0], v[1], c.r).map(n => n || 0); };
-  function layLanes() {
-    lanes = new Map(); const L = [], n = {};
-    for (const w of doc.wires) { const a = pos(w.a), b = pos(w.b); if (!a || !b || w.m && w.m.length || Math.hypot(a[0] - b[0], a[1] - b[1]) < 5 || (w.a[0] === w.b[0] && isBB(part(w.a[0])))) continue; const da = exitDir(w.a), db = exitDir(w.b); L.push({ w, a, b, da, db, A: boxOf(part(w.a[0])), B: boxOf(part(w.b[0])), span: Math.abs(a[0] - b[0]) }); }
-    L.sort((p, q) => p.span - q.span);
-    for (const l of L) { const mix = l.da[1] && l.db[1] && l.da[1] !== l.db[1], g = l.da[1] || l.db[1] || 1, k = mix ? 'm' : g < 0 ? 't' : 'b'; lanes.set(l.w.id, { ...l, g, mix, i: n[k] = (n[k] ?? -1) + 1 }); }
-  }
-  function route(w) {
-    const a = pos(w.a), b = pos(w.b); if (!a || !b) return [];
-    if (w.m && w.m.length) return [a, ...w.m, b];
-    const l = lanes.get(w.id), D = Math.hypot(a[0] - b[0], a[1] - b[1]);
-    if (!l) { if (a[0] === b[0] || a[1] === b[1] || D < 5) return [a, b]; const c = part(w.a[0]), my = Math.abs(a[1] - b[1]) >= 6 && isBB(c) && !(c.r % 2) ? c.y + PARTS[c.t].mid + ((a[0] + b[0]) % 5 - 2) * .22 : (a[1] + b[1]) / 2; return [a, [a[0], my], [b[0], my], b]; }
-    const o = 1.1 + l.i * .62, y = (box, g) => g < 0 ? box[1] - o : box[3] + o, hz = d => d[1] === 0;
-    if (l.mix) { const ya = y(l.A, l.da[1]), yb = y(l.B, l.db[1]), j = (l.i % 5 - 2) * .5, gp = .8 + (l.i % 6) * .5, gx = l.A[2] < l.B[0] ? l.A[2] + gp : l.B[2] < l.A[0] ? l.B[2] + gp : Math.max(l.A[2], l.B[2]) + o; if (l.da[1] > 0 && l.A[3] < l.B[1] || l.da[1] < 0 && l.A[1] > l.B[3]) { const m = l.da[1] > 0 ? (l.A[3] + l.B[1]) / 2 : (l.A[1] + l.B[3]) / 2, q = m + j; return [a, [a[0], q], [b[0], q], b]; } return [a, [a[0], ya], [gx, ya], [gx, yb], [b[0], yb], b]; }
-    if (hz(l.da) && hz(l.db)) { const gx = l.da[0] === l.db[0] ? (l.da[0] < 0 ? Math.min(l.A[0], l.B[0]) - o : Math.max(l.A[2], l.B[2]) + o) : (a[0] + b[0]) / 2 + l.i * .3; return [a, [gx, a[1]], [gx, b[1]], b]; }
-    if (hz(l.da) || hz(l.db)) { const h = hz(l.da), p = h ? a : b, q = h ? b : a, d = h ? l.da : l.db, P = h ? l.A : l.B, Q = h ? l.B : l.A, gd = h ? l.db[1] : l.da[1], gx = (d[0] < 0 ? Math.min(p[0], P[0]) : Math.max(p[0], P[2])) + d[0] * (.9 + (l.i % 8) * .62), yy = y(Q, gd), r = [q, [q[0], yy], [gx, yy], [gx, p[1]], p]; return h ? r.reverse() : r; }
-    if (l.g > 0 && (l.A[3] < l.B[1] || l.B[3] < l.A[1]) || l.g < 0 && (l.A[1] > l.B[3] || l.B[1] > l.A[3])) { const lo = l.g > 0 ? Math.max(l.A[3], l.B[3]) + 1 + (l.i % 7) * .55 : Math.min(l.A[1], l.B[1]) - 1 - (l.i % 7) * .55; return [a, [a[0], lo], [b[0], lo], b]; }
-    const yy = l.g < 0 ? Math.min(l.A[1], l.B[1]) - o : Math.max(l.A[3], l.B[3]) + o; return [a, [a[0], yy], [b[0], yy], b];
-  }
+  // ---------- wires: every wire stores its bends in m. s names the route style, or is null once edited by hand
+  let pref = store.get('tt-route') || 'short', gridKey = '';
+  const wpts = w => { const a = w._a || pos(w.a), b = w._b || pos(w.b); return a && b ? [a, ...(w.m || []), b] : []; };
+  const route = wpts;
+  function useGrid(skip) { const k = doc.parts.map(c => [c.t, c.x, c.y, c.r].join()).join(';'); if (k !== gridKey) { gridKey = k; Router.grid(doc, worldLabels); } else Router.clear(); for (const w of doc.wires) if (!skip.has(w)) { const p = wpts(w); if (p.length) Router.addWire(p); } }
+  function reroute(ws) { ws = ws.filter(w => w.s); if (!ws.length) return; useGrid(new Set(ws)); const L = ws.map(w => { const a = pos(w.a), b = pos(w.b); return { w, a, b, d: Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) }; }).sort((p, q) => p.d - q.d); for (const l of L) { Router.addEnd(l.a); Router.addEnd(l.b); } for (const { w, a, b } of L) { w.m = Router.route(a, b, w.s); Router.addWire([a, ...w.m, b]); } }
+  const attached = id => doc.wires.filter(w => w.a[0] === id || w.b[0] === id);
+  function follow(w, old, end) { const m = w.m || [], n = end ? m[m.length - 1] : m[0], p = pos(end ? w.b : w.a); if (!n) { if (w.s !== 'line' && !wpts(w).some((q, i, A) => i && (q[0] === A[i - 1][0] || q[1] === A[i - 1][1]))) { w.s = w.s || 'short'; } return; } const vx = n[0] === old[0], vy = n[1] === old[1]; if (vx && !vy) n[0] = p[0]; else if (vy && !vx) n[1] = p[1]; }
+  function settle(ws, olds) { ws.forEach((w, i) => { if (!w.s && olds[i]) { follow(w, olds[i][0], false); follow(w, olds[i][1], true); } }); reroute(ws); }
+  const slim = w => { const p = Router.clean(wpts(w)); w.m = p.slice(1, -1); };
   function pathOf(ps, rad = .75) {
     const P = ps.filter((p, i) => !i || Math.abs(p[0] - ps[i - 1][0]) + Math.abs(p[1] - ps[i - 1][1]) > .01); if (P.length < 2) return ''; let s = `M${P[0][0] * U} ${P[0][1] * U}`;
     for (let i = 1; i < P.length - 1; i++) { const [p, c, n] = [P[i - 1], P[i], P[i + 1]], l1 = Math.hypot(c[0] - p[0], c[1] - p[1]), l2 = Math.hypot(n[0] - c[0], n[1] - c[1]), r = Math.min(rad, l1 / 2, l2 / 2); s += `L${(c[0] - (c[0] - p[0]) / l1 * r) * U} ${(c[1] - (c[1] - p[1]) / l1 * r) * U}Q${c[0] * U} ${c[1] * U} ${(c[0] + (n[0] - c[0]) / l2 * r) * U} ${(c[1] + (n[1] - c[1]) / l2 * r) * U}`; }
     const e = P[P.length - 1]; return s + `L${e[0] * U} ${e[1] * U}`;
   }
+  // ---------- printed labels: found once per part type, then redrawn on top wherever a wire covers them
+  const labC = new Map();
+  function localLabels(c) { const k = c.t; if (labC.has(k)) return labC.get(k); const h = el('svg', { style: 'position:absolute;left:-9999px;top:0;width:10px;height:10px;overflow:visible' }, `<g>${PARTS[k].draw(newPart(k, 'x', 0, 0))}</g>`); document.body.append(h); const g = h.firstChild, M0 = g.getScreenCTM().inverse(), o = []; g.querySelectorAll('text').forEach(t => { if (t.classList.contains('lc') || t.closest('[class~=arm],[class~=ro],[class~=cd],[class~=fb]') || t.dataset.nolab !== undefined) return; const b = t.getBBox(), m = M0.multiply(t.getScreenCTM()); if (!b.width) return; const cs = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]), X = cs.map(q => q[0] / U), Y = cs.map(q => q[1] / U); o.push({ b: [Math.min(...X), Math.min(...Y), Math.max(...X), Math.max(...Y)], light: t.classList.contains('bbl'), svg: `<g transform="matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(v => +v.toFixed(4)).join()})"><rect x="${b.x - 1.4}" y="${b.y - .2}" width="${b.width + 2.8}" height="${b.height + .4}" rx="1.8" class="lbk"/><text x="${t.getAttribute('x') || 0}" y="${t.getAttribute('y') || 0}" ${t.getAttribute('text-anchor') ? `text-anchor="${t.getAttribute('text-anchor')}"` : ''} style="${t.getAttribute('style') || ''}" class="${t.getAttribute('class')} up">${t.innerHTML}</text></g>` }); }); h.remove(); labC.set(k, o); return o; }
+  const worldLabels = c => localLabels(c).map(l => [...Router.box(c, l.b), l.light]);
+  const segHit = (a, b, r) => { let t0 = 0, t1 = 1; const d = [b[0] - a[0], b[1] - a[1]]; for (let k = 0; k < 2; k++) { if (Math.abs(d[k]) < 1e-9) { if (a[k] < r[k] || a[k] > r[k + 2]) return false; } else { let u = (r[k] - a[k]) / d[k], v = (r[k + 2] - a[k]) / d[k]; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return false; } } return true; };
+  function labels() { const segs = []; for (const w of doc.wires) { const p = wpts(w); for (let i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]); } let s = ''; const e = .2; for (const c of doc.parts) { const L = localLabels(c), B = boxOf(c); if (!L.length || !segs.length) continue; const near = segs.filter(([a, b]) => segHit(a, b, [B[0] - 1, B[1] - 1, B[2] + 1, B[3] + 1])); if (!near.length) continue; let q = ''; for (const l of L) { const b = Router.box(c, l.b); if (near.some(([p, n]) => segHit(p, n, [b[0] - e, b[1] - e, b[2] + e, b[3] + e]))) q += `<g class="${l.light ? 'll' : 'ld'}">${l.svg}</g>`; } if (q) s += `<g transform="${tf(c)}">${q}</g>`; } lL.innerHTML = s; }
   function autoColor(a, b) {
     const kind = t => { const k = t[1], D = PARTS[part(t[0]).t]; if (D.bb) { const m = /^[tb]([-+])/.exec(k); return m ? m[1] : ''; } if (D.src) return k; const l = D.pin[k].l; return /^GND|ground/i.test(l) ? '-' : /^(5V|3\.3V|VIN|VCC)|power \(\+\)/i.test(l) ? '+' : ''; }, k = [kind(a), kind(b)];
     if (k.includes('-')) return WIRE[1][1]; if (k.includes('+')) return WIRE[0][1]; const u = WIRE.slice(2, 6).concat(WIRE.slice(7, 9)), n = u.map(c => doc.wires.filter(w => w.c === c[1]).length); return u[n.indexOf(Math.min(...n))][1];
@@ -69,18 +64,23 @@
     for (const c of doc.parts) { const D = PARTS[c.t], g = el('g', { class: 'pt' + (D.tap || D.tog || D.keys || Object.values(D.props || {}).some(p => p.run) ? ' live' : ''), 'data-id': c.id }, drawPart(c)); (under(c) ? lU : lP).append(g); G.set(c.id, g); if (D.live) D.live(g, {}, c, null); }
     mark(); wires(); overlay(); inspect(); btns(); const b = doc.parts.find(isB); $('#bname').textContent = b ? PARTS[b.t].n : 'No board placed';
   }
-  function wires() { layLanes(); lW.innerHTML = doc.wires.map(w => { const p = route(w); if (!p.length) return ''; const d = pathOf(p), s = sel && sel.k === 'w' && sel.id === w.id; return `<path d="${d}" class="${s ? 'wire wsel' : 'wo'}"/><path d="${d}" class="wire" stroke="${w.c}"/><path d="${d}" class="wh"/>${[p[0], p[p.length - 1]].map(q => `<circle class="wend" cx="${q[0] * U}" cy="${q[1] * U}" r="3.3"/><circle class="wend2" cx="${q[0] * U}" cy="${q[1] * U}" r="1.7" fill="${w.c}"/>`).join('')}`; }).join(''); }
+  const wsvg = (w, on) => { const p = wpts(w); if (!p.length) return ''; const d = pathOf(p); return `<path d="${d}" class="${on ? 'wire wsel' : 'wo'}"/><path d="${d}" class="wire" stroke="${w.c}"/><path d="${d}" class="wh"/>${[p[0], p[p.length - 1]].map(q => `<circle class="wend" cx="${q[0] * U}" cy="${q[1] * U}" r="3.2"/><circle class="wend2" cx="${q[0] * U}" cy="${q[1] * U}" r="1.7" fill="${w.c}"/>`).join('')}`; };
+  function wires() { const on = sel && sel.k === 'w' && !R ? sel.id : null; lW.innerHTML = doc.wires.filter(w => w.id !== on).map(w => wsvg(w)).join('') + doc.wires.filter(w => w.id === on).map(w => wsvg(w, true)).join(''); labels(); }
+  const hr = px => Math.max(px / view.z, 2.6), coarse = matchMedia('(pointer:coarse)').matches;
+  let guide = null, ghost = null, hov = null;
   function overlay() {
-    let s = '';
-    if (sel && sel.k === 'p' && !R) { const c = part(sel.id), h = c && !under(c) && holeMap(doc); if (h) for (const p of PARTS[c.t].pins) { const [x, y] = pinXY(c, p); s += `<circle class="${h.has(x + ',' + y) ? 'plug' : 'unpl'}" cx="${x * U}" cy="${y * U}" r="2.6"/>`; } }
-    if (sel && sel.k === 'w' && !R) { const w = doc.wires.find(w => w.id === sel.id); if (w) (w.m || []).forEach((p, i) => s += `<circle class="bend" data-b="${i}" cx="${p[0] * U}" cy="${p[1] * U}" r="4.5"/>`); }
-    if (wiring) { const a = pos(wiring.a); s += `<path d="${pathOf([a, ...wiring.m, wiring.p || a])}" class="wire" stroke="${wiring.c}" opacity=".85"/><circle class="ring" cx="${a[0] * U}" cy="${a[1] * U}" r="5"/>`; if (wiring.t) { const q = pos(wiring.t); s += `<circle class="ring" cx="${q[0] * U}" cy="${q[1] * U}" r="5"/>`; } }
-    lO.innerHTML = s; cv.classList.toggle('wiring', !!wiring);
+    let s = ''; const dot = (q, c, r) => `<circle class="${c}" cx="${q[0] * U}" cy="${q[1] * U}" r="${r}"/>`;
+    if (sel && sel.k === 'p' && !R) { const c = part(sel.id), h = c && !under(c) && holeMap(doc); if (h) for (const p of PARTS[c.t].pins) { const q = pinXY(c, p); s += dot(q, h.has(q[0] + ',' + q[1]) ? 'plug' : 'unpl', 2.6); } }
+    if (hov && !act && !wiring) { const w = doc.wires.find(w => w.id === hov); if (w) s += `<path d="${pathOf(wpts(w))}" class="whov"/>`; }
+    if (guide) s += `<path class="gd" d="M${guide[0][0] * U} ${guide[0][1] * U}L${guide[1][0] * U} ${guide[1][1] * U}"/>`;
+    if (sel && sel.k === 'w' && !R) { const w = doc.wires.find(w => w.id === sel.id); if (w) { if (ghost) s += `<path d="${pathOf(ghost)}" class="gh" stroke="${w.c}"/>`; const p = wpts(w), b = hr(coarse ? 7 : 5); p.slice(1, -1).forEach(q => s += dot(q, 'bend', b)); if (sel.pt) s += dot(sel.pt.p, 'bend add', b); [0, p.length - 1].forEach((i, e) => s += dot(p[i], 'hend' + ((e ? w._bBad : w._aBad) ? ' bad' : ''), hr(coarse ? 9 : 6.5))); } }
+    if (wiring) { const a = pos(wiring.a), P = wiring.t && !wiring.m.length ? [a, ...wiring.r, pos(wiring.t)] : [a, ...wiring.m, wiring.p || a]; s += `<path d="${pathOf(P)}" class="wire" stroke="${wiring.c}" opacity=".9"/>${dot(a, 'ring', 5)}${wiring.m.map(q => dot(q, 'bend', hr(4))).join('')}`; if (wiring.t) s += dot(pos(wiring.t), 'ring', 5); }
+    lO.innerHTML = s; cv.classList.toggle('wiring', !!wiring); wbar();
   }
   let hintT = 0; function hint(s, ms) { const h = $('#hint'); clearTimeout(hintT); if (s) h.textContent = s; h.classList.toggle('on', !!s); if (s && ms) hintT = setTimeout(() => h.classList.remove('on'), ms); }
   function note(m, e) { const d = document.createElement('div'); d.className = 'nt' + (e ? ' e' : ''); d.textContent = m; const n = $('#notes'); n.append(d); while (n.children.length > 4) n.firstChild.remove(); if (!R) setTimeout(() => d.remove(), 7000); }
   // ---------- hit testing
-  function pinNear(x, y, rad) {
+  function pinNear(x, y, rad, any) {
     let best = null, bd = rad; const holes = holeMap(doc);
     for (const c of doc.parts) {
       const D = PARTS[c.t], [lx, ly] = rot(x - c.x, y - c.y, (4 - c.r) % 4), b = D.box; if (lx < b[0] - 2 || ly < b[1] - 2 || lx > b[2] + 2 || ly > b[3] + 2) continue;
@@ -89,18 +89,48 @@
     return best;
   }
   function bodyAt(x, y, un) { for (let i = doc.parts.length - 1; i >= 0; i--) { const c = doc.parts[i]; if (under(c) !== un) continue; const b = boxOf(c), s = un ? 0 : .15; if (x >= b[0] - s && x <= b[2] + s && y >= b[1] - s && y <= b[3] + s) return c; } return null; }
-  function wireAt(x, y, r) { let best = null, bd = r; for (const w of doc.wires) { const p = route(w); for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0, d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y); if (d < bd) { bd = d; best = { w, i }; } } } return best; }
+  function wireAt(x, y, r) { let best = null, bd = r; doc.wires.forEach(w => { const p = wpts(w), mine = sel && sel.id === w.id; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l)) : 0, q = [a[0] + t * dx, a[1] + t * dy], d = Math.hypot(q[0] - x, q[1] - y) - (mine ? .12 : 0); if (d <= bd) { bd = d; best = { w, i: i - 1, q, d: Math.max(0, d) }; } } }); return best; }
   const pinName = t => { const c = part(t[0]), D = PARTS[c.t]; return (D.bb ? '' : D.n + ': ') + D.pin[t[1]].l; };
   // ---------- pointer
+  // What you touch is what is on top: handles, then wires, then parts, then holes.
   const ptr = new Map(); let act = null, pinch = null;
-  const select = s => { sel = s; render(); }, same = (a, b) => a[0] === b[0] && a[1] === b[1];
-  function finishWire(t) { if (same(t, wiring.a)) return; const dup = doc.wires.some(w => (same(w.a, t) && same(w.b, wiring.a)) || (same(w.b, t) && same(w.a, wiring.a))); if (!dup) { const w = { id: nid('w'), a: wiring.a, b: t, m: wiring.m, c: autoColor(wiring.a, t) }; doc.wires.push(w); sel = { k: 'w', id: w.id }; } wiring = null; hint(); render(); commit(); }
-  function startWire(t, base) { wiring = { a: t, m: [], c: '#2563eb', p: pos(t) }; sel = null; act = { ...base, k: 'wstart' }; hint(`${pinName(t)}. Now pick where it goes`); render(); }
-  function dragPart(c, base) { if (!sel || sel.id !== c.id) select({ k: 'p', id: c.id }); let grp = [c]; if (isBB(c)) { const mine = new Set(PARTS[c.t].pins.map(p => pinXY(c, p).join())); grp = grp.concat(doc.parts.filter(q => q !== c && !isBB(q) && PARTS[q.t].pins.some(p => mine.has(pinXY(q, p).join())))); } const o = grp.map(q => [q, q.x, q.y]); act = { ...base, k: 'part', o, undo() { o.forEach(([q, a, b]) => { q.x = a; q.y = b; }); render(); } }; }
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1], select = s => { sel = s; ghost = null; render(); };
+  const selWire = (w, pt) => { sel = { k: 'w', id: w.id, pt: pt || null }; ghost = null; mark(); wires(); overlay(); inspect(); btns(); };
+  const styleFor = () => pref;
+  function finishWire(t) {
+    if (same(t, wiring.a)) return; const dup = doc.wires.find(w => (same(w.a, t) && same(w.b, wiring.a)) || (same(w.b, t) && same(w.a, wiring.a)));
+    if (dup) sel = { k: 'w', id: dup.id }; else { const w = { id: nid('w'), a: wiring.a, b: t, m: wiring.m, s: wiring.m.length ? null : styleFor(), c: autoColor(wiring.a, t) }; if (w.s) w.m = wiring.r && wiring.t && same(wiring.t, t) ? wiring.r : quick(w.a, t); doc.wires.push(w); if (!w.s) slim(w); sel = { k: 'w', id: w.id }; }
+    wiring = null; hint(); render(); commit();
+  }
+  function quick(a, b, skip) { useGrid(new Set(skip ? [skip] : [])); return Router.route(Array.isArray(a) && typeof a[0] === 'string' ? pos(a) : a, typeof b[0] === 'string' ? pos(b) : b, styleFor()); }
+  function startWire(t, base) { wiring = { a: t, m: [], r: [], c: '#2563eb', p: pos(t) }; sel = null; act = { ...base, k: 'wstart' }; hint(`${pinName(t)}. Now pick where it goes`); render(); }
+  function dragPart(c, base) {
+    if (!sel || sel.id !== c.id) select({ k: 'p', id: c.id }); let grp = [c]; if (isBB(c)) { const mine = new Set(PARTS[c.t].pins.map(p => pinXY(c, p).join())); grp = grp.concat(doc.parts.filter(q => q !== c && !isBB(q) && PARTS[q.t].pins.some(p => mine.has(pinXY(q, p).join())))); }
+    const ids = new Set(grp.map(q => q.id)), ws = doc.wires.filter(w => ids.has(w.a[0]) || ids.has(w.b[0])).map(w => ({ w, both: ids.has(w.a[0]) && ids.has(w.b[0]), m: (w.m || []).map(p => p.slice()), s: w.s, a: pos(w.a), b: pos(w.b) })), o = grp.map(q => [q, q.x, q.y]);
+    act = { ...base, k: 'part', o, ws, undo() { o.forEach(([q, a, b]) => { q.x = a; q.y = b; }); ws.forEach(z => { z.w.m = z.m; z.w.s = z.s; }); render(); } };
+  }
+  // moving part of a wire. Ends that move look for a new hole; nothing is changed until you let go
+  const pinAt = q => { let b = null; for (const c of doc.parts) { const D = PARTS[c.t], [lx, ly] = rot(q[0] - c.x, q[1] - c.y, (4 - c.r) % 4), z = D.box; if (lx < z[0] - 1 || ly < z[1] - 1 || lx > z[2] + 1 || ly > z[3] + 1) continue; for (const p of D.pins) if (Math.abs(p.x - lx) < .01 && Math.abs(p.y - ly) < .01) { if (!D.bb) return [c.id, p.k]; b = [c.id, p.k]; } } return b; };
+  const keep = w => ({ m: (w.m || []).map(p => p.slice()), s: w.s, a: w.a, b: w.b });
+  const back = (w, k) => { w.m = k.m; w.s = k.s; w.a = k.a; w.b = k.b; delete w._a; delete w._b; delete w._aBad; delete w._bBad; };
+  function snapTo(q, nbs, tol = .8) { guide = null; const o = q.slice(); for (const n of nbs) if (n) { if (Math.abs(o[0] - n[0]) < tol && Math.abs(o[1] - n[1]) > .4) { o[0] = n[0]; guide = [n, o]; } else if (Math.abs(o[1] - n[1]) < tol && Math.abs(o[0] - n[0]) > .4) { o[1] = n[1]; guide = [n, o]; } } return o; }
+  function moveSeg(A, x, y) {
+    const { w, i, P, old } = A, a = P[i], b = P[i + 1], hz = a[1] === b[1], vt = a[0] === b[0], e0 = i === 0, e1 = i + 1 === P.length - 1, ends = e0 || e1, g = ends ? 1 : 2; let dx = Math.round((x - A.x) * g) / g, dy = Math.round((y - A.y) * g) / g;
+    if (!(e0 && e1)) { if (hz) dx = 0; else if (vt) dy = 0; } w.s = null; w.m = old.m.map(p => p.slice()); guide = null;
+    const mv = (n, q) => { if (n === 0) { w._a = q; const t = pinAt(q); w._aBad = !t; A.na = t; } else if (n === P.length - 1) { w._b = q; const t = pinAt(q); w._bBad = !t; A.nb = t; } else w.m[n - 1] = q; };
+    let d = [dx, dy]; if (!ends) { for (const n of [P[i - 1], P[i + 2]]) if (n) { if (vt && Math.abs(a[0] + dx - n[0]) < .6) d[0] = n[0] - a[0]; if (hz && Math.abs(a[1] + dy - n[1]) < .6) d[1] = n[1] - a[1]; } }
+    mv(i, [a[0] + d[0], a[1] + d[1]]); mv(i + 1, [b[0] + d[0], b[1] + d[1]]);
+    const t = A.na || A.nb; if (ends) hint((e0 && w._aBad) || (e1 && w._bBad) ? 'No hole here' : [e0 && A.na && pinName(A.na), e1 && A.nb && pinName(A.nb)].filter(Boolean).join('  to  ')); void t;
+  }
+  function moveEnd(A, x, y, rad) {
+    const { w, e, old } = A; if (!old.s && !old.m.length) old.s = pref === 'line' ? 'short' : pref; const t = pinNear(x, y, Math.max(rad, .9), true), far = e ? pos(old.a) : pos(old.b); A.t = t && !same(t, e ? old.a : old.b) ? t : null; const q = A.t ? pos(A.t) : snapTo([x, y], [far]); w[e ? '_b' : '_a'] = q; w[e ? '_bBad' : '_aBad'] = !A.t; if (A.t) guide = null;
+    if (old.s) { w.s = old.s; if (A.t) { useGrid(new Set([w])); w.m = Router.route(e ? far : q, e ? q : far, old.s); } else w.m = []; } else { w.m = old.m.map(p => p.slice()); const n = e ? w.m[w.m.length - 1] : w.m[0], o = pos(e ? old.b : old.a); if (n) { if (n[0] === o[0]) n[0] = q[0]; else if (n[1] === o[1]) n[1] = q[1]; } } hint(A.t ? pinName(A.t) : 'Drop it on a pin or hole');
+  }
+  const handleAt = (x, y, touch) => { if (!sel || sel.k !== 'w') return null; const w = doc.wires.find(w => w.id === sel.id); if (!w) return null; const p = wpts(w), z = view.z * U; let best = null, bd = (touch ? 20 : 10) / z; p.forEach((q, i) => { const end = i === 0 || i === p.length - 1, d = Math.hypot(q[0] - x, q[1] - y) - (end ? 0 : .05); if (d < bd) { bd = d; best = end ? { k: 'end', w, e: i ? 1 : 0 } : { k: 'bend', w, i: i - 1 }; } }); if (sel.pt) { const d = Math.hypot(sel.pt.p[0] - x, sel.pt.p[1] - y); if (d < bd) best = { k: 'add', w, i: sel.pt.i, p: sel.pt.p }; } return best; };
   cv.addEventListener('pointerdown', e => {
     cv.focus({ preventScroll: true }); try { cv.setPointerCapture(e.pointerId); } catch (x) { } ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptr.size === 2) { if (act && act.undo) act.undo(); act = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; return; }
-    const [x, y] = toW(e.clientX, e.clientY), touch = e.pointerType !== 'mouse', rad = Math.min(1.3, (touch ? 17 : 8) / view.z / U), base = { sx: e.clientX, sy: e.clientY, x, y, moved: false };
+    if (ptr.size === 2) { if (act && act.undo) act.undo(); act = null; guide = null; const [a, b] = [...ptr.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; return; }
+    const [x, y] = toW(e.clientX, e.clientY), touch = e.pointerType !== 'mouse', z = view.z * U, rad = Math.min(1.3, (touch ? 17 : 8) / z), base = { sx: e.clientX, sy: e.clientY, x, y, moved: false };
     const pan = o => act = { ...base, k: 'pan', vx: view.x, vy: view.y, ...o }; if (e.button === 1 || e.button === 2) return pan();
     if (R) {
       const c = bodyAt(x, y, false) || bodyAt(x, y, true); if (!c || isBB(c)) { sel = null; mark(); inspect(); return pan(); } const D = PARTS[c.t]; sel = { k: 'p', id: c.id }; mark(); act = { ...base, k: 'none' };
@@ -108,46 +138,79 @@
       if (D.tap) { const v = D.tap === true ? 1 : D.tap(lx, ly); if (v !== null && v !== undefined) { R.poke(() => R.C.state[c.id].press = v); act = { ...base, k: 'press', c }; if (D.onTap) D.onTap(v, c, R); } }
       else if (D.tog) R.poke(() => D.tog === true ? c.p.on = c.p.on === 'L' ? 'R' : 'L' : D.tog(c, lx, ly));
       else if (isB(c)) { if (D.board.reset && Math.hypot(lx - D.board.reset[0], ly - D.board.reset[1]) < 1.6) { stop(); start(); } else pan(); }
-      else if (D.drag2) act = { ...base, k: 'turn2', c, v0: D.drag2.map(k => c.p[k]) }; else { const rk = Object.keys(D.props || {}).find(k => D.props[k].run && D.props[k].t === 'range'); if (rk) act = { ...base, k: 'turn', c, rk, v0: c.p[rk] }; }
+      else if (D.drag2) act = { ...base, k: 'turn2', c, v0: D.drag2.map(k => c.p[k]) };
+      else { const rk = Object.keys(D.props || {}).find(k => D.props[k].run && D.props[k].t === 'range'); if (rk) act = { ...base, k: 'turn', c, rk, v0: c.p[rk] }; }
       inspect(); return;
     }
-    const bn = e.target.dataset && e.target.dataset.b; if (bn !== undefined && sel) { act = { ...base, k: 'bend', w: doc.wires.find(w => w.id === sel.id), i: +bn }; return; }
-    if (wiring) { const t = pinNear(x, y, rad); if (t) { finishWire(t); act = { ...base, k: 'none' }; } else act = { ...base, k: 'wpt' }; return; }
+    if (wiring) { const t = pinNear(x, y, rad, true); if (t) { finishWire(t); act = { ...base, k: 'none' }; } else act = { ...base, k: 'wpt' }; return; }
+    const H = handleAt(x, y, touch); if (H) { const w = H.w, old = keep(w); act = { ...base, ...H, old, undo() { back(w, old); wires(); overlay(); } }; return; }
+    const W1 = wireAt(x, y, (touch ? 11 : 6.5) / z), on = W1 && W1.d * z <= Math.max(1.9 * view.z, touch ? 7 : 3.5), grabWire = () => { const { w, i, q } = W1, P = wpts(w), old = keep(w), len = P.reduce((s, p, j) => j ? s + Math.hypot(p[0] - P[j - 1][0], p[1] - P[j - 1][1]) : 0, 0), er = Math.min(.55, len * .22), e0 = Math.hypot(P[0][0] - x, P[0][1] - y) < er, e1 = Math.hypot(P[P.length - 1][0] - x, P[P.length - 1][1] - y) < er; act = { ...base, w, i, q, P, old, k: e0 || e1 ? 'end' : 'seg', e: e1 ? 1 : 0, tapPin: e0 ? w.a : e1 ? w.b : null, undo() { back(w, old); wires(); overlay(); } }; };
+    if (on) return grabWire();
     const body = bodyAt(x, y, false), pf = pinNear(x, y, rad * .8); if (pf && !isBB(part(pf[0]))) return startWire(pf, base);
-    if (body) return dragPart(body, base);
-    const w = wireAt(x, y, Math.min(.5, (touch ? 9 : 6) / view.z / U)), h = pinNear(x, y, rad), hd = h && Math.hypot(pos(h)[0] - x, pos(h)[1] - y), used = h && doc.wires.some(w => same(w.a, h) || same(w.b, h));
-    if (w && (!h || hd > .3 || used)) { select({ k: 'w', id: w.w.id }); act = { ...base, k: 'wire', w: w.w, i: w.i }; return; }
-    if (h) return startWire(h, base);
+    if (body) return dragPart(body, base); const h = pinNear(x, y, rad); if (h && Math.hypot(pos(h)[0] - x, pos(h)[1] - y) < (W1 ? .3 : 9)) return startWire(h, base); if (W1) return grabWire();
     const u = bodyAt(x, y, true); if (u) return dragPart(u, base); pan({ desel: true });
   });
   cv.addEventListener('pointermove', e => {
     if (ptr.has(e.pointerId)) ptr.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2; view.x += x - pinch.x; view.y += y - pinch.y; zoomAt(x, y, d / pinch.d); pinch = { d, x, y }; return; }
-    const [x, y] = toW(e.clientX, e.clientY), mouse = e.pointerType === 'mouse', rad = Math.min(1.3, (mouse ? 9 : 17) / view.z / U);
-    if (wiring) { wiring.p = [x, y]; const t = pinNear(x, y, rad); wiring.t = t && !same(t, wiring.a) ? t : null; if (wiring.t) { wiring.p = pos(wiring.t); hint(pinName(wiring.t)); } overlay(); }
-    if (!act) { if (!wiring && !R && mouse) { let t = pinNear(x, y, rad * .8); if (t && isBB(part(t[0])) && bodyAt(x, y, false)) t = null; if (!t) { const c = bodyAt(x, y, false); if (c) { const [lx, ly] = rot(x - c.x, y - c.y, (4 - c.r) % 4), p = PARTS[c.t].pins.find(p => Math.hypot(p.x - lx, p.y - ly) < .6); if (p) t = [c.id, p.k]; } } t ? hint(pinName(t)) : hint(); } return; }
-    const dx = e.clientX - act.sx, dy = e.clientY - act.sy; if (!act.moved && Math.hypot(dx, dy) < (mouse ? 3 : 7)) return; act.moved = true;
+    const [x, y] = toW(e.clientX, e.clientY), mouse = e.pointerType === 'mouse', z = view.z * U, rad = Math.min(1.3, (mouse ? 9 : 17) / z);
+    if (wiring) {
+      const t = pinNear(x, y, rad, true), n = t && !same(t, wiring.a) ? t : null; if (n && !(wiring.t && same(wiring.t, n)) && !wiring.m.length) wiring.r = quick(wiring.a, n); wiring.t = n; guide = null;
+      if (n) { wiring.p = pos(n); hint(pinName(n)); } else wiring.p = snapTo([x, y], [wiring.m[wiring.m.length - 1] || pos(wiring.a)]); overlay();
+    }
+    if (!act) {
+      if (wiring || R || !mouse) return; const H = handleAt(x, y), w1 = !H && wireAt(x, y, 6.5 / z), W2 = w1 && w1.d * z <= Math.max(1.9 * view.z, 3.5) ? w1 : null; let t = null; if (!H && !W2) { t = pinNear(x, y, rad * .8); const bd = bodyAt(x, y, false); if (t && isBB(part(t[0])) && bd) t = null; if (!t && bd) { const [lx, ly] = rot(x - bd.x, y - bd.y, (4 - bd.r) % 4), p = PARTS[bd.t].pins.find(p => Math.hypot(p.x - lx, p.y - ly) < .6); if (p) t = [bd.id, p.k]; } }
+      const nh = W2 && !(sel && sel.id === W2.w.id) ? W2.w.id : null; if (nh !== hov) { hov = nh; overlay(); } cv.style.cursor = H ? 'grab' : W2 ? 'move' : ''; W2 ? hint(`${pinName(W2.w.a)}  to  ${pinName(W2.w.b)}`) : t ? hint(pinName(t)) : hint(); return;
+    }
+    const dx = e.clientX - act.sx, dy = e.clientY - act.sy; if (!act.moved && Math.hypot(dx, dy) < (mouse ? 4 : 9)) return;
+    if (!act.moved) { act.moved = true; hov = null; if (act.k === 'seg' || (act.k === 'end' && act.P)) { sel = { k: 'w', id: act.w.id, pt: null }; mark(); inspect(); btns(); } if (act.k === 'add') { act.w.s = null; act.w.m.splice(act.i, 0, act.p.slice()); act.k = 'bend'; sel.pt = null; } }
     if (act.k === 'pan') { view.x = act.vx + dx; view.y = act.vy + dy; applyView(); }
-    else if (act.k === 'part') { const mx = Math.round(x - act.x), my = Math.round(y - act.y); if (act.mx !== mx || act.my !== my) { act.mx = mx; act.my = my; for (const [q, a, b] of act.o) { q.x = a + mx; q.y = b + my; G.get(q.id).firstChild.setAttribute('transform', tf(q)); } wires(); overlay(); } }
-    else if (act.k === 'wire') { const w = act.w; if (!w.m || !w.m.length) { const r = route(w); w.m = r.length > 2 ? r.slice(1, -1).map(p => p.slice()) : []; } w.m.splice(act.i - 1, 0, [x, y]); act = { ...act, k: 'bend', i: act.i - 1 }; }
-    else if (act.k === 'bend') { act.w.m[act.i] = [Math.round(x * 2) / 2, Math.round(y * 2) / 2]; wires(); overlay(); }
+    else if (act.k === 'part') {
+      const mx = Math.round(x - act.x), my = Math.round(y - act.y); if (act.mx === mx && act.my === my) return; act.mx = mx; act.my = my; for (const [q, a, b] of act.o) { q.x = a + mx; q.y = b + my; G.get(q.id).firstChild.setAttribute('transform', tf(q)); }
+      const au = []; for (const v of act.ws) { v.w.m = v.m.map(p => v.both ? [p[0] + mx, p[1] + my] : p.slice()); v.w.s = v.s; if (!v.both) { if (v.s) au.push(v.w); else { follow(v.w, v.a, false); follow(v.w, v.b, true); if (v.w.s) au.push(v.w); } } } if (au.length) reroute(au); wires(); overlay();
+    }
+    else if (act.k === 'seg') { moveSeg(act, x, y); wires(); overlay(); }
+    else if (act.k === 'end') { moveEnd(act, x, y, rad); wires(); overlay(); }
+    else if (act.k === 'bend') { const w = act.w, p = wpts(w), i = act.i + 1; w.s = null; w.m[act.i] = snapTo([Math.round(x * 2) / 2, Math.round(y * 2) / 2], [p[i - 1], p[i + 1]]); wires(); overlay(); }
     else if (act.k === 'turn') { const P = PARTS[act.c.t].props[act.rk], v = Math.max(P.min, Math.min(P.max, act.v0 + (dx - dy) / 160 * (P.max - P.min))); R.poke(() => act.c.p[act.rk] = Math.round(v)); inspect(); }
     else if (act.k === 'turn2') { const q = PARTS[act.c.t].drag2, z = v => Math.max(0, Math.min(100, Math.round(v))); R.poke(() => { act.c.p[q[0]] = z(act.v0[0] + dx * 1.2); act.c.p[q[1]] = z(act.v0[1] + dy * 1.2); }); inspect(); }
   });
   cv.addEventListener('pointerup', e => {
-    ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; act = null; return; } if (!act) return; const a = act; act = null; const [x, y] = toW(e.clientX, e.clientY);
+    ptr.delete(e.pointerId); if (pinch) { if (!ptr.size) pinch = null; act = null; return; } if (!act) return; const a = act; act = null; guide = null; const [x, y] = toW(e.clientX, e.clientY);
     if (a.k === 'turn2') { if (R) { const q = PARTS[a.c.t].drag2; if (a.moved) R.poke(() => q.forEach(k => a.c.p[k] = 50)); inspect(); } }
     else if (a.k === 'press') { if (R) R.poke(() => R.C.state[a.c.id].press = 0); }
-    else if (a.k === 'wstart' && a.moved && wiring) { const t = pinNear(x, y, 1.1); if (t && !same(t, wiring.a)) finishWire(t); else if (Math.hypot(e.clientX - a.sx, e.clientY - a.sy) > 26) { wiring = null; hint(); overlay(); } }
-    else if (a.k === 'wpt' && !a.moved) { wiring.m.push([Math.round(x * 2) / 2, Math.round(y * 2) / 2]); overlay(); }
-    else if ((a.k === 'part' || a.k === 'bend') && a.moved) { render(); commit(); }
+    else if (a.k === 'wstart' && a.moved && wiring) { const t = pinNear(x, y, 1.1, true); if (t && !same(t, wiring.a)) finishWire(t); else if (Math.hypot(e.clientX - a.sx, e.clientY - a.sy) > 26) { wiring = null; hint(); overlay(); } }
+    else if (a.k === 'wpt' && !a.moved) { const l = wiring.m[wiring.m.length - 1] || pos(wiring.a); wiring.m.push(snapTo([Math.round(x * 2) / 2, Math.round(y * 2) / 2], [l])); guide = null; overlay(); }
+    else if (a.k === 'part' && a.moved) { render(); commit(); }
+    else if (a.k === 'seg' || a.k === 'end' || a.k === 'bend' || a.k === 'add') {
+      const w = a.w; if (!a.moved) { if (a.k === 'end' && a.tapPin) return startWire(a.tapPin, { sx: a.sx, sy: a.sy, x, y }), act = null; if (a.k === 'seg') { const v = a.P[a.i], n = a.P[a.i + 1], q = v[0] === n[0] ? [v[0], Math.round(a.q[1] * 2) / 2] : v[1] === n[1] ? [Math.round(a.q[0] * 2) / 2, v[1]] : a.q; selWire(w, { i: a.i, p: q }); hint('Drag the point to bend, or drag the wire to move it', 2600); } return; }
+      if (a.k === 'seg') { const e0 = a.i === 0, e1 = a.i + 1 === a.P.length - 1; if ((e0 && !a.na) || (e1 && !a.nb) || (a.na && a.nb && same(a.na, a.nb))) { back(w, a.old); hint('No hole there, so the wire went back', 2600); } else { if (e0) w.a = a.na; if (e1) w.b = a.nb; if (e0 && e1) w.s = a.old.s; delete w._a; delete w._b; delete w._aBad; delete w._bBad; hint(); } }
+      if (a.k === 'end') { if (!a.t) { back(w, a.old); hint('No hole there, so the wire went back', 2600); } else { w[a.e ? 'b' : 'a'] = a.t; delete w._a; delete w._b; delete w._aBad; delete w._bBad; hint(); } }
+      if (!w.s) slim(w); sel = { k: 'w', id: w.id, pt: null }; render(); commit();
+    }
     else if (a.k === 'pan' && !a.moved && a.desel && sel) select(null);
   });
-  cv.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); if (act && act.k === 'press' && R) { const id = act.c.id; R.poke(() => R.C.state[id].press = 0); } act = null; pinch = null; });
+  cv.addEventListener('pointerleave', () => { if (hov) { hov = null; overlay(); } });
+  cv.addEventListener('pointercancel', e => { ptr.delete(e.pointerId); if (act && act.k === 'press' && R) { const id = act.c.id; R.poke(() => R.C.state[id].press = 0); } if (act && act.undo) act.undo(); act = null; pinch = null; guide = null; });
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('wheel', e => { e.preventDefault(); if (e.ctrlKey || (!e.shiftKey && Math.abs(e.deltaX) < 1)) zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016))); else { view.x -= e.deltaX; view.y -= e.deltaY; applyView(); } }, { passive: false });
+  // ---------- wire toolbar: route choices, colour, delete
+  let optC = { k: '', o: [] };
+  const RN = { short: 'Shortest', around: 'Around parts', h: 'Corner', v: 'Other corner', line: 'Direct' };
+  function wbar() {
+    const B = $('#wbar'), w = sel && sel.k === 'w' && !R && !(act && act.moved) && !wiring ? doc.wires.find(w => w.id === sel.id) : null; if (!w) { B.hidden = true; return; }
+    const a = pos(w.a), b = pos(w.b), k = w.id + a + b + gridKey.length + doc.wires.length; if (optC.k !== k) { useGrid(new Set([w])); optC = { k, o: Router.options(a, b) }; }
+    const cur = JSON.stringify(w.m || []), mk = o => { const p = [a, ...o.m, b], X = p.map(q => q[0]), Y = p.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), W = Math.max(...X) - x0 || .01, H = Math.max(...Y) - y0 || .01, z = Math.min(30 / W, 20 / H), P = p.map(q => [(q[0] - x0 - W / 2) * z / U + 2.2, (q[1] - y0 - H / 2) * z / U + 1.6]); return `<svg viewBox="0 0 44 32"><path d="${pathOf(P, .3)}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${P[0][0] * U}" cy="${P[0][1] * U}" r="2.8"/><circle cx="${P[P.length - 1][0] * U}" cy="${P[P.length - 1][1] * U}" r="2.8"/></svg>`; };
+    const h = `<div class="wt">${esc(pinName(w.a))} <span>to</span> ${esc(pinName(w.b))}</div><div class="wr">${optC.o.length > 1 ? optC.o.map((o, i) => `<button data-o="${i}" title="${RN[o.s]}" aria-label="Route: ${RN[o.s]}"${JSON.stringify(o.m) === cur ? ' class="on"' : ''}>${mk(o)}</button>`).join('') + '<i></i>' : ''}${WIRE.map(([n, c]) => `<button class="sw${w.c === c ? ' on' : ''}" style="background:${c}" data-c="${c}" title="${n}" aria-label="${n}"></button>`).join('')}<i></i><button class="ib" data-del aria-label="Delete wire" title="Delete (Del)">${icon('trash')}</button></div>`;
+    if (B.dataset.h !== h) { B.dataset.h = h; B.innerHTML = h; } B.hidden = false;
+  }
+  const setOpt = (w, o) => { w.s = o.s; w.m = o.m.map(p => p.slice()); pref = o.s === 'h' || o.s === 'v' ? 'corner' : o.s; store.set('tt-route', pref); sel.pt = null; ghost = null; wires(); overlay(); commit(); };
+  { const B = $('#wbar'), cur = () => sel && doc.wires.find(w => w.id === sel.id); B.addEventListener('click', e => { const b = e.target.closest('button'), w = cur(); if (!b || !w) return; if (b.dataset.o) setOpt(w, optC.o[+b.dataset.o]); else if (b.dataset.c) { w.c = b.dataset.c; wires(); overlay(); commit(); } else if (b.dataset.del !== undefined) doDel(); }); B.addEventListener('pointerover', e => { const b = e.target.closest('[data-o]'), w = cur(); if (e.pointerType !== 'mouse' || !w) return; const g = b ? [pos(w.a), ...optC.o[+b.dataset.o].m, pos(w.b)] : null; if (g !== ghost) { ghost = g; overlay(); } }); B.addEventListener('pointerleave', () => { if (ghost) { ghost = null; overlay(); } }); }
+  const cycle = () => { const w = sel && sel.k === 'w' && doc.wires.find(w => w.id === sel.id); if (!w || optC.o.length < 2) return; const i = optC.o.findIndex(o => JSON.stringify(o.m) === JSON.stringify(w.m || [])); setOpt(w, optC.o[(i + 1) % optC.o.length]); hint(RN[w.s], 1400); };
+  const tidyAll = () => { if (R || !doc.wires.length) return; doc.wires.forEach(w => { w.s = pref === 'line' ? 'short' : pref; }); reroute(doc.wires); sel = null; render(); commit(); hint('Every wire re-routed. Undo brings the old paths back', 3200); };
   // ---------- actions
-  const doRot = () => { if (R || !sel || sel.k !== 'p') return; const c = part(sel.id); c.r = (c.r + 1) % 4; render(); commit(); };
+  const reshape = (id, f) => { const ws = attached(id), olds = ws.map(w => [pos(w.a), pos(w.b)]); f(); settle(ws.filter(w => pos(w.a) && pos(w.b)), olds); };
+  const doRot = () => { if (R || !sel || sel.k !== 'p') return; const c = part(sel.id); reshape(c.id, () => c.r = (c.r + 1) % 4); render(); commit(); };
   const doDel = () => { if (R || !sel) return; if (sel.k === 'w') doc.wires = doc.wires.filter(w => w.id !== sel.id); else { doc.parts = doc.parts.filter(c => c.id !== sel.id); doc.wires = doc.wires.filter(w => w.a[0] !== sel.id && w.b[0] !== sel.id); } sel = null; render(); commit(); };
   const doDup = () => { if (R || !sel || sel.k !== 'p') return; const c = part(sel.id); if (isB(c)) return hint('One programmable board at a time', 2500); const d = JSON.parse(JSON.stringify(c)); d.id = nid(c.t); d.x += 2; d.y += 2; doc.parts.push(d); sel = { k: 'p', id: d.id }; render(); commit(); };
   const doUndo = () => { if (R || !undo.length) return; redo.push(snap()); restore(undo.pop()); }, doRedo = () => { if (R || !redo.length) return; undo.push(snap()); restore(redo.pop()); };
@@ -157,7 +220,7 @@
     const b = PARTS[t].box; let x = cx, y = cy; if (x === undefined) { const r = cv.getBoundingClientRect();[x, y] = (([p, q, u, v]) => toW(r.left + (p + u) / 2, r.top + (q + v) / 2))(area()); x -= (b[0] + b[2]) / 2; y -= (b[1] + b[3]) / 2; while (doc.parts.some(c => c.x === Math.round(x) && c.y === Math.round(y))) { x += 2; y += 1; } }
     const c = newPart(t, nid(t), Math.round(x), Math.round(y)); doc.parts.push(c); sel = { k: 'p', id: c.id }; wiring = null; render(); return c;
   }
-  function swapBoard(old, t) { if (old.t === t) return hint(`${PARTS[t].n} is already placed`, 2500); const D = PARTS[t], hit = w => [w.a, w.b].some(q => q[0] === old.id && !D.pin[q[1]]), lost = doc.wires.filter(hit).length; doc.wires = doc.wires.filter(w => !hit(w)); const b0 = boxOf(old); old.t = t; const b1 = boxOf(old); old.x += Math.round(b0[2] - b1[2]); sel = { k: 'p', id: old.id }; render(); commit(); hint(`Board changed to ${D.n}${lost ? `. Removed ${lost} wire${lost > 1 ? 's' : ''} from pins it doesn't have` : ''}`, 4000); }
+  function swapBoard(old, t) { if (old.t === t) return hint(`${PARTS[t].n} is already placed`, 2500); const D = PARTS[t], hit = w => [w.a, w.b].some(q => q[0] === old.id && !D.pin[q[1]]), lost = doc.wires.filter(hit).length; doc.wires = doc.wires.filter(w => !hit(w)); const b0 = boxOf(old); old.t = t; const b1 = boxOf(old); old.x += Math.round(b0[2] - b1[2]); reroute(attached(old.id)); sel = { k: 'p', id: old.id }; render(); commit(); hint(`Board changed to ${D.n}${lost ? `. Removed ${lost} wire${lost > 1 ? 's' : ''} from pins it doesn't have` : ''}`, 4000); }
   // ---------- tray
   let cat = 0; const mini = k => { const D = PARTS[k], b = D.box; return `<svg viewBox="${b[0] * U - 4} ${b[1] * U - 4} ${(b[2] - b[0]) * U + 8} ${(b[3] - b[1]) * U + 8}">${D.draw(newPart(k, 'x', 0, 0))}</svg>`; }, minis = {};
   const T = $('#trayL'), C = $('#cats');
@@ -175,7 +238,7 @@
   function mark() { for (const [id, g] of G) g.firstChild.classList.toggle('sel', !!sel && sel.k === 'p' && sel.id === id); }
   function inspect() {
     const I = $('#insp'), hide = () => { I.hidden = true; I.dataset.for = ''; }; if (!sel) return hide();
-    if (sel.k === 'w') { const w = doc.wires.find(w => w.id === sel.id); if (!w || R) return hide(); I.hidden = false; I.dataset.for = ''; I.innerHTML = `<h4>Wire</h4><div class="sws">${WIRE.map(([n, c]) => `<button class="sw${w.c === c ? ' on' : ''}" style="background:${c}" data-c="${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div><p>${esc(pinName(w.a))}<br>to ${esc(pinName(w.b))}</p><p>Drag the wire to bend it.</p>${w.m && w.m.length ? '<button data-tidy style="margin-top:8px;width:100%">Tidy this wire</button>' : ''}`; return; }
+    if (sel.k === 'w') return hide();
     const c = part(sel.id); if (!c) return hide(); const D = PARTS[c.t], ps = Object.entries(D.props || {}).filter(([k, p]) => p.t !== 'hid' && (!R || p.run)), key = c.id + '|' + !!R + c.t; if (R && !ps.length && !D.info && !D.keys) return hide(); I.hidden = false;
     if (R && I.dataset.for === key) { for (const [k, p] of ps) { const f = I.querySelector(`[data-p="${k}"]`); if (f && f !== document.activeElement) f.value = c.p[k]; const s = I.querySelector(`[data-v="${k}"]`); if (s) s.textContent = c.p[k] + ' ' + (p.u || ''); } return; }
     I.dataset.for = key;
@@ -184,7 +247,6 @@
   const num = s => { const m = /^\s*([\d.]+)\s*([kKmM]?)/.exec(s); return m ? +m[1] * (/k/i.test(m[2]) ? 1e3 : m[2] === 'M' ? 1e6 : 1) : NaN; };
   $('#insp').addEventListener('input', e => { const k = e.target.dataset.p; if (!k || !sel) return; const c = part(sel.id), P = PARTS[c.t].props[k]; let v = e.target.value; if (P.t === 'range') v = +v; else if (P.t === 'sel') v = P.o.find(o => String(o[0]) === v)[0]; else { v = num(v); if (!(v >= (P.min || 0))) return; } const f = () => c.p[k] = v; if (R) R.poke(f); else { f(); const g = G.get(c.id); g.innerHTML = drawPart(c); if (PARTS[c.t].live) PARTS[c.t].live(g, {}, c, null); mark(); wires(); overlay(); } const s = $(`#insp [data-v="${k}"]`); if (s) s.textContent = v + ' ' + (P.u || ''); });
   $('#insp').addEventListener('change', e => { if (e.target.dataset.p && !R) commit(); });
-  $('#insp').addEventListener('click', e => { const w = sel && sel.k === 'w' && doc.wires.find(w => w.id === sel.id); if (!w) return; if (e.target.dataset.c) w.c = e.target.dataset.c; else if (e.target.dataset.tidy !== undefined) w.m = []; else return; render(); commit(); });
   let keyId = null; const keyUp = () => { if (R && keyId) { const id = keyId; R.poke(() => R.C.state[id].press = 0); } keyId = null; };
   $('#insp').addEventListener('pointerdown', e => { const k = e.target.dataset.key; if (k && R && sel) { const id = keyId = sel.id, c = part(id); R.poke(() => R.C.state[id].press = k); if (PARTS[c.t].key) PARTS[c.t].key(k, c, R); } }); addEventListener('pointerup', keyUp); addEventListener('pointercancel', keyUp);
   // ---------- code editor
@@ -244,7 +306,7 @@
   }
   function stop() { if (!R) return; cancelAnimationFrame(raf); R = null; audio(); code.readOnly = false; document.body.classList.remove('locked'); $('#runT').textContent = 'Run'; $('#runI').innerHTML = icon('play'); atLine = 0; $('#dbg').hidden = true; $('#bRun').classList.remove('on'); last = snap(); store.set('traytable', last); sel = null; render(); check(); }
   $('#bRun').onclick = () => R ? stop() : start();
-  $('#bSound').onclick = e => { sound = !sound; const b = $('#bSound'); b.setAttribute('aria-pressed', sound); b.innerHTML = icon(sound ? 'sound' : 'mute') + (sound ? 'Sound' : 'Muted'); };
+  $('#bSound').onclick = e => { sound = !sound; const b = $('#bSound'); b.setAttribute('aria-pressed', sound); b.innerHTML = icon(sound ? 'sound' : 'mute') + `<span>${sound ? 'Sound' : 'Muted'}</span>`; };
   // ---------- files
   const save = (n, t, m) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: m })); a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, fn = () => (doc.name || '').replace(/[^\w -]+/g, '').trim() || 'circuit';
   $('#bSave').onclick = () => { save(fn() + '.json', JSON.stringify({ app: 'traytable', v: 1, ...JSON.parse(snap()) }, null, 1), 'application/json'); hint('Saved to your downloads', 2500); }; $('#bIno').onclick = () => save(fn().replace(/\s+/g, '_') + '.ino', doc.code, 'text/plain');
@@ -259,10 +321,12 @@
   $('#bCsv').onclick = () => save(fn() + ' parts.csv', 'Quantity,Part\n' + bom().map(([k, n]) => `${n},"${k}"`).join('\n'), 'text/csv');
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
   const menu = v => { const on = $('#menu').classList.toggle('on', v); $('#bMenu').setAttribute('aria-expanded', on); }; $('#bMenu').onclick = e => { e.stopPropagation(); menu(); }; addEventListener('click', () => menu(false));
+  const BGS = [['plain', 'Plain background'], ['grid', 'Grid background'], ['dots', 'Dotted background'], ['mat', 'Dark work mat']], setBg = b => { document.documentElement.dataset.bg = b; store.set('tt-bg', b); }; setBg(BGS.some(b => b[0] === store.get('tt-bg')) ? store.get('tt-bg') : 'plain');
+  $('#bBg').onclick = e => { e.stopPropagation(); const i = (BGS.findIndex(b => b[0] === document.documentElement.dataset.bg) + 1) % BGS.length; setBg(BGS[i][0]); hint(BGS[i][1], 1600); };
   $('#bTheme').onclick = () => { const h = document.documentElement, dk = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; h.dataset.theme = dk ? 'light' : 'dark'; store.set('tt-theme', h.dataset.theme); if (plotting) plot(); };
   { const g = $('#rs'), w = +store.get('tt-side'), set = v => document.documentElement.style.setProperty('--side', Math.max(300, Math.min(innerWidth * .6, v)) + 'px'); if (w) set(w); let on = false; g.onpointerdown = e => { on = true; g.setPointerCapture(e.pointerId); }; g.onpointermove = e => { if (on) set(innerWidth - e.clientX - 12); }; g.onpointerup = () => { on = false; store.set('tt-side', $('#side').offsetWidth); }; }
   $('#name').onchange = e => { doc.name = e.target.value; if (!R) commit(); };
-  $('#bUndo').onclick = doUndo; $('#bRedo').onclick = doRedo; $('#bRot').onclick = doRot; $('#bDel').onclick = doDel; $('#bDup').onclick = doDup; $('#zF').onclick = fitView;
+  $('#bUndo').onclick = doUndo; $('#bRedo').onclick = doRedo; $('#bRot').onclick = doRot; $('#bTidy').onclick = tidyAll; $('#bDel').onclick = doDel; $('#bDup').onclick = doDup; $('#zF').onclick = fitView;
   const zc = f => { const r = cv.getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); }; $('#zI').onclick = () => zc(1.3); $('#zO').onclick = () => zc(1 / 1.3);
   function tab(v) { document.body.dataset.v = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); bufD = true; serShow(); if (v === 'code') scr(); }
   $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) tab(b.dataset.v); }; document.body.dataset.v = 'circuit';
@@ -270,9 +334,10 @@
     const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (m && k === 'enter') { e.preventDefault(); return R ? stop() : start(); } if (m && k === 's') { e.preventDefault(); return $('#bSave').onclick(); }
     if (k === 'f8' && R) { e.preventDefault(); return resume(false); } if (k === 'f10' && R) { e.preventDefault(); return resume(true); } if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector('dialog[open]')) return;
     if (m) { if (k === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); } else if (k === 'y') { e.preventDefault(); doRedo(); } else if (k === 'd') { e.preventDefault(); doDup(); } return; }
-    if (k === 'delete' || k === 'backspace') { e.preventDefault(); if (wiring) { wiring = null; hint(); overlay(); } else doDel(); } else if (k === 'r') doRot(); else if (k === 'f') fitView(); else if (k === 'escape') { if (wiring) { wiring = null; hint(); overlay(); } else select(null); }
+    if (k === 'delete' || k === 'backspace') { e.preventDefault(); if (wiring) { wiring = null; hint(); overlay(); } else doDel(); } else if (k === 'r') doRot(); else if (k === 'f') fitView(); else if (k === 'escape') { if (act && act.undo) { act.undo(); act = null; guide = null; hint(); overlay(); } else if (wiring) { wiring = null; hint(); overlay(); } else select(null); }
+    else if (k === 'tab' && sel && sel.k === 'w' && !R) { e.preventDefault(); cycle(); }
     else if (/^\d$/.test(k) && sel && sel.k === 'w' && !R) { doc.wires.find(w => w.id === sel.id).c = WIRE[(+k + 9) % 10][1]; render(); commit(); }
-    else if (/^arrow/.test(k) && sel && sel.k === 'p' && !R) { e.preventDefault(); const c = part(sel.id); c.x += k === 'arrowright' ? 1 : k === 'arrowleft' ? -1 : 0; c.y += k === 'arrowdown' ? 1 : k === 'arrowup' ? -1 : 0; render(); commit(); }
+    else if (/^arrow/.test(k) && sel && sel.k === 'p' && !R) { e.preventDefault(); const c = part(sel.id); reshape(c.id, () => { c.x += k === 'arrowright' ? 1 : k === 'arrowleft' ? -1 : 0; c.y += k === 'arrowdown' ? 1 : k === 'arrowup' ? -1 : 0; }); render(); commit(); }
   });
   let rz = 0; addEventListener('resize', () => { if (plotting) plot(); clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lw) > 40) { lw = innerWidth; fitView(); } }, 150); }); let lw = innerWidth; addEventListener('beforeunload', () => { if (doc && !R) store.set('traytable', snap()); });
   // ---------- boot

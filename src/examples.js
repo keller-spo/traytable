@@ -4,7 +4,7 @@ function buildEx(name, about, parts, wires, code, o = {}) {
   const B = o.board === undefined ? 'uno' : o.board, bbx = o.bbx ?? 32, bt = o.bb || 'bb';
   const d = { name, parts: [], wires: [], code: code.trim() + '\n', about }; if (B) d.parts.push(newPart(B, 'u', o.bx || 0, o.by || 0)); if (bt !== 'none') d.parts.push(newPart(bt, 'b', bbx, 1));
   for (const [id, t, at, p, r] of parts) { let x, y; if (typeof at === 'string') { const h = PARTS[bt].pin[at]; x = bbx + h.x; y = 1 + h.y; } else[x, y] = at; const c = newPart(t, id, x, y, p); c.r = r || 0; d.parts.push(c); }
-  (wires.trim() ? wires.trim().split(/\s+/) : []).forEach((w, i) => { const [a, b, c] = w.split('>'), q = s => { const j = s.indexOf('.'); return [s.slice(0, j), s.slice(j + 1)]; }; const [cc, yy] = c.split('@'), P = t => { const k = d.parts.find(p => p.id === t[0]), n = PARTS[k.t].pin[t[1]]; return k.x + n.x; }, A = q(a), Z = q(b); d.wires.push({ id: 'w' + i, a: A, b: Z, m: yy ? [[P(A), +yy], [P(Z), +yy]] : [], c: WC[cc] }); });
+  (wires.trim() ? wires.trim().split(/\s+/) : []).forEach((w, i) => { const [a, b, c] = w.split('>'), q = s => { const j = s.indexOf('.'); return [s.slice(0, j), s.slice(j + 1)]; }; d.wires.push({ id: 'w' + i, a: q(a), b: q(b), m: [], s: 'short', c: WC[c] }); });
   return d;
 }
 const EXAMPLES = [
@@ -205,7 +205,7 @@ void loop() {
   lcd.print(" C   ");
   delay(500);
 }`)
-  ,() => buildEx('LCD counter', 'The 16-pin LCD from starter kits, wired in 4-bit mode.', [['d1', 'lcdp', [38, -4]], ['p1', 'pot', 'c4', { pos: 95 }]], 'u.5V>b.b+2>r u.GND>b.b-2>k b.b+1>b.t+1>r b.b-3>b.t-3>k d1.VSS>b.t-6>k d1.VDD>b.t+7>r d1.V0>b.a5>y d1.RW>b.t-10>k d1.A>b.t+20>r d1.K>b.t-21>k b.e4>b.f4>r b.j4>b.b+4>r b.e6>b.f6>k b.j6>b.b-6>k u.12>d1.RS>b u.11>d1.E>g u.5>d1.D4>o u.4>d1.D5>y u.3>d1.D6>p u.2>d1.D7>w', `
+  ,() => buildEx('LCD counter', 'The 16-pin LCD from starter kits, wired in 4-bit mode.', [['d1', 'lcdp', [38, -4]], ['p1', 'pot', 'c4', { pos: 95 }]], 'u.5V>b.b+2>r u.GND>b.b-2>k b.b+1>b.t+1>r b.b-3>b.t-3>k d1.VSS>b.t-6>k d1.VDD>b.t+7>r d1.V0>b.d5>y d1.RW>b.t-10>k d1.A>b.t+20>r d1.K>b.t-21>k b.e4>b.f4>r b.j4>b.b+4>r b.e6>b.f6>k b.j6>b.b-6>k u.12>d1.RS>b u.11>d1.E>g u.5>d1.D4>o u.4>d1.D5>y u.3>d1.D6>p u.2>d1.D7>w', `
 #include <LiquidCrystal.h>
 
 //                RS  E  D4 D5 D6 D7
@@ -221,7 +221,7 @@ void loop() {
   lcd.print("Seconds: ");
   lcd.print(millis() / 1000);
 }`),
-  () => buildEx('Shift register chaser', 'Eight LEDs from three pins with a 74HC595.', [['i1', 'c595', 'e3'], ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [['l' + i, 'led', 'g' + (13 + i * 2), { color: ['red', 'orange', 'yellow', 'green', 'blue', 'red', 'orange', 'yellow'][i] }], ['r' + i, 'r', 'h' + (13 + i * 2), {}, 1]])], 'u.5V>b.b+2>r u.GND>b.b-2>k b.b+1>b.t+1>r b.t-30>b.b-30>k b.d3>b.t+3>r b.c6>b.t-6>k b.c9>b.t+9>r b.j10>b.b-10>k u.11>b.b5>b u.10>b.b7>y u.12>b.b8>g b.a4>b.a14>w@0 b.e14>b.f14>w ' + [3, 4, 5, 6, 7, 8, 9].map((c, i) => `b.j${c}>b.j${16 + i * 2}>${'oygbpwo'[i]}@${(21 + i * .6).toFixed(1)}`).join(' '), `
+  () => buildEx('Shift register chaser', 'Eight LEDs from three pins with a 74HC595.', [['i1', 'c595', 'e3'], ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap(i => [['l' + i, 'led', 'g' + (13 + i * 2), { color: ['red', 'orange', 'yellow', 'green', 'blue', 'red', 'orange', 'yellow'][i] }], ['r' + i, 'r', 'h' + (13 + i * 2), {}, 1]])], 'u.5V>b.b+2>r u.GND>b.b-2>k b.b+1>b.t+1>r b.t-30>b.b-30>k b.d3>b.t+3>r b.c6>b.t-6>k b.c9>b.t+9>r b.j10>b.b-10>k u.11>b.b5>b u.10>b.b7>y u.12>b.b8>g b.a4>b.a14>w b.e14>b.f14>w ' + [3, 4, 5, 6, 7, 8, 9].map((c, i) => `b.j${c}>b.j${16 + i * 2}>${'oygbpwo'[i]}`).join(' '), `
 // SER = 11, RCLK (latch) = 10, SRCLK (clock) = 12
 const int DATA = 11;
 const int LATCH = 10;
@@ -512,7 +512,7 @@ void loop() {
   showDigit(2, count / 10 % 10);
   showDigit(3, count % 10);
 }`),
-  () => buildEx('555 blinker', 'No Arduino: a timer chip, two resistors and a capacitor.', [['v1', 'bat', [-4, 17]], ['i1', 'c555', 'e8'], ['r1', 'r', 't+9', { r: 10000 }, 1], ['r2', 'r', 'b9', { r: 47000 }], ['c1', 'cap', 'd13', { c: 10 }], ['l1', 'led', 'g16', { color: 'green' }], ['r3', 'r', 'h16', { r: 470 }, 1]], 'v1.+>b.b+1>r v1.->b.b-2>k b.b+3>b.t+3>r b.d8>b.t+8>r b.i8>b.b-8>k b.i11>b.b+11>r b.d10>b.g9>y b.a10>b.a13>y b.e14>b.b-14>k b.j10>b.j17>g@21', '', { board: null, bbx: 4 }),
+  () => buildEx('555 blinker', 'No Arduino: a timer chip, two resistors and a capacitor.', [['v1', 'bat', [-4, 17]], ['i1', 'c555', 'e8'], ['r1', 'r', 't+9', { r: 10000 }, 1], ['r2', 'r', 'b9', { r: 47000 }], ['c1', 'cap', 'd13', { c: 10 }], ['l1', 'led', 'g16', { color: 'green' }], ['r3', 'r', 'h16', { r: 470 }, 1]], 'v1.+>b.b+1>r v1.->b.b-2>k b.b+3>b.t+3>r b.d8>b.t+8>r b.i8>b.b-8>k b.i11>b.b+11>r b.d10>b.g9>y b.a10>b.a13>y b.e14>b.b-14>k b.j10>b.j17>g', '', { board: null, bbx: 4 }),
   () => buildEx('Filter on the scope', 'Watch a resistor and capacitor round off a square wave.', [['g1', 'fgen', [-8, 14], { w: 'square', f: 10, a: 5 }], ['r1', 'r', 'c5', { r: 10000 }], ['c1', 'cap', 'c9', { c: 1 }], ['o1', 'osc', [38, 18], { td: 20, vd: 1 }]], 'g1.+>b.b+1>r g1.->b.b-2>k b.b+5>b.e5>r b.e10>b.b-10>k b.d9>o1.+>y b.b-20>o1.->k', '', { board: null, bbx: 2 })
 ];
 if (typeof module !== 'undefined') Object.assign(globalThis, { EXAMPLES, buildEx });

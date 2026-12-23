@@ -20,7 +20,7 @@ There is nothing to install and no account. Circuits autosave in the browser, an
 - **Instruments:** multimeter, oscilloscope, function generator and bench supply.
 - **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
 - **Real circuit maths:** currents and voltages are solved, so a missing resistor burns out the LED and a floating pin reads random values.
-- **Tidy wiring:** wires route themselves around the boards at right angles. Drag one to bend it, and pick from ten colours.
+- **Tidy wiring:** click two pins and the wire takes the shortest clean path, with up to five route shapes to pick from. Printed labels stay readable where a wire crosses them.
 
 There are 23 examples to start from.
 
@@ -40,6 +40,17 @@ Not supported yet:
 - Block coding, a schematic view and 32-bit boards such as ESP32
 
 Always check a circuit on real hardware before relying on it.
+
+## Working with wires
+
+| Do this | To |
+| --- | --- |
+| Click a pin, then another | Add a wire |
+| Drag a wire | Move it |
+| Click a wire | Add a point you can drag |
+| Drag a point | Bend it. It snaps straight when it lines up |
+| Drag an end | Plug it in somewhere else |
+| Tab | Try the next route shape |
 
 ## Shortcuts
 
