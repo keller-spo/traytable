@@ -14,8 +14,8 @@ There is nothing to install and no account. Circuits autosave in the browser, an
 
 ## What it does
 
-- **Boards:** Uno, Nano, Mega 2560, Leonardo and Micro, plus mini, half and full-size breadboards.
-- **Parts:** 76 more, including almost everything in the common "Most Complete" Uno starter kits: 1602 LCD, keypad, joystick, rotary encoder, servo, stepper, relay, 7-segment displays, LED matrix, RFID, clock module, gyro, DHT11, ultrasonic, motion and IR remote.
+- **Boards:** Uno, Nano, Mega 2560, Leonardo and Micro, a bare ATtiny85 that runs on batteries, plus mini, half and full-size breadboards.
+- **Parts:** 81 more, including almost everything in the common "Most Complete" Uno starter kits: 1602 LCD, keypad, joystick, rotary encoder, servo, stepper, relay, 7-segment displays, LED matrix, RFID, clock module, gyro, DHT11, ultrasonic, motion and IR remote. Also AA packs, a solar panel and fuses that really blow.
 - **Chips:** 74HC595, L293D, 555, op-amp, comparator, optocoupler, logic gates, flip-flops and counters.
 - **Instruments:** multimeter, oscilloscope, function generator and bench supply.
 - **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
@@ -24,7 +24,7 @@ There is nothing to install and no account. Circuits autosave in the browser, an
 - **Smart wire colours:** wires to the same part share a colour, so an LCD's signal wires all come out orange. Power stays red and ground black unless you turn that off. Pick any of 24 named colours, or your own, for one wire or a whole group.
 - **Your look:** 8 themes and 8 canvas backgrounds, from plain to graph paper, blueprint and cutting mat.
 
-There are 23 examples to start from.
+There are 25 examples to start from.
 
 ## Libraries
 
@@ -81,9 +81,16 @@ npm run build   # rebuilds TrayTable.html and index.html
 | --- | --- |
 | `src/lang.js` | Sketch compiler |
 | `src/sim.js` | Circuit solver and runtime |
-| `src/parts.js` | Parts: drawing, pins and electrical behaviour |
+| `src/parts.js` | Parts: pins and electrical behaviour, boards and chips |
+| `src/art.js` | What each part looks like and how it moves |
+| `src/icons.js` | Drawings built from `icons/` by `node tools/icons.js` |
+| `src/route.js`, `src/wires.js` | Wire paths, colours and grouping |
 | `src/ui.js` | Editor, wiring and run loop |
 
 ## Licence
 
-MIT. TrayTable is an independent project with its own code and artwork. It is not affiliated with or endorsed by Autodesk or Arduino. Tinkercad is a trademark of Autodesk, and Arduino is a trademark of Arduino SA.
+The code is MIT.
+
+Many part drawings are adapted from the [Fritzing parts library](https://github.com/fritzing/fritzing-parts) and stay under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). That covers `icons/`, `src/icons.js`, `src/art.js` and the drawing code in `src/parts.js`. They were split up, recoloured and animated. If you share them, credit Fritzing and keep the same licence.
+
+TrayTable is an independent project. It is not affiliated with or endorsed by Autodesk or Arduino. Tinkercad is a trademark of Autodesk, and Arduino is a trademark of Arduino SA.

@@ -1,0 +1,5 @@
+Component graphics from the Fritzing parts library
+https://github.com/fritzing/fritzing-parts
+Licensed CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
+Changes: files renamed; PNG versions (max 512 px) rendered from the SVGs.
+These are not Tinkercad or Autodesk assets.

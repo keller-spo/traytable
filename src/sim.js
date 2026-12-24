@@ -93,15 +93,20 @@ class Runner {
     const C = this.C = new Circuit(doc), B = this.B = C.B, n = this.np = B ? B.keys.length : 0;
     this.h = hooks; this.t = this.target = this.last = this.ops = 0; this.deadline = Infinity; this.mode = Array(n).fill(0); this.val = Array(n).fill(0); this.duty = Array(n).fill(null); this.freq = Array(n).fill(0); this.lastD = [];
     this.rx = ''; this.txT = 0; this.baud = 9600; this.ee = {}; this.servos = []; this.lcds = []; this.isr = {}; this.trig = {}; this.edge = {}; this.dirty = true; this.notes = new Map(); this.scope = {}; this.irq = []; this.wrx = []; this.wtx = []; this.wad = 0; this.t0 = Date.now(); this.ird = { $command: 0, $address: 0, $decodedRawData: 0, $protocol: 8 };
-    this.acc = null; F_.warn = m => this.note(m); this.live = {}; for (const c of doc.parts) this.live[c.id] = {}; this.serOn = false; this.toneOff = 0; this.tonePin = -1; this.bps = bps; this.stepping = false; this.paused = null; this.irx = this.make('IRrecv', [-1]);
-    this.gen = code !== null && B ? compileSketch(code, B, !!bps).make(this)() : null; this.wire();
+    this.vcc = 5; this.off = false; this.acc = null; F_.warn = m => this.note(m); this.live = {}; for (const c of doc.parts) this.live[c.id] = {}; this.serOn = false; this.toneOff = 0; this.tonePin = -1; this.bps = bps; this.stepping = false; this.paused = null; this.irx = this.make('IRrecv', [-1]);
+    this.gen = code !== null && B ? compileSketch(code, B, !!bps).make(this)() : null; this.wire(); if (B && B.ext) this.power();
   }
   wire() { const C = this.C; this.pn = C.pinNet.map(k => k === C.gnd ? -1 : C.idx.has(k) ? C.idx.get(k) : -2); if (C.uno) { this.n5 = C.idx.get(C.net(C.uno.id, '5V')) ?? -1; this.n3 = C.idx.get(C.net(C.uno.id, '3V3')) ?? -1; } this.dirty = true; }
+  /* A bare chip has no USB: it runs on whatever feeds its VCC pin */
+  power() {
+    const C = this.C, D = PARTS[C.uno.t], n = C.idx.get(C.net(C.uno.id, 'VCC')), x = this.R_ && this.R_.x, w = n === undefined ? 0 : x && n < x.length ? x[n] : C.solve([], 0, 1e-3)[n], v = Math.max(0, Math.min(5.5, w)); if (Math.abs(v - this.vcc) > .1) { this.vcc = v; C.cache.clear(); this.dirty = true; }
+    const off = v < 2.5; if (off !== this.off) { this.off = off; this.dirty = true; C.cache.clear(); } if (off) this.note(`The ${D.n} has no power. Connect VCC to a battery's + and GND to its −, 3 to 5 V.`); if (w > 6) this.note(`${w.toFixed(1)} V would destroy a real ${D.n}. Use 5.5 V or less.`);
+  }
   pname(p) { return this.B.keys[p]; }
   note(m) { if (!this.notes.has(m) && this.notes.size < 40) { this.notes.set(m, 1); this.h.note && this.h.note(m); } }
   drive(hi) {
-    const o = []; if (!this.B) return o; if (this.n5 >= 0) o.push({ n: this.n5, v: 5, g: 5 }); if (this.n3 >= 0) o.push({ n: this.n3, v: 3.3, g: 1 });
-    for (let p = 0; p < this.np; p++) { const n = this.pn[p]; if (n < 0) continue; if (this.mode[p] === 1) o.push({ n, v: hi[p] * 5, g: 1 / 40 }); else if (this.mode[p] === 2 || this.val[p]) o.push({ n, v: 5, g: 1 / 35000 }); } return o;
+    const o = [], V = this.vcc; if (!this.B || this.off) return o; if (this.n5 >= 0) o.push({ n: this.n5, v: 5, g: 5 }); if (this.n3 >= 0) o.push({ n: this.n3, v: 3.3, g: 1 });
+    for (let p = 0; p < this.np; p++) { const n = this.pn[p]; if (n < 0) continue; if (this.mode[p] === 1) o.push({ n, v: hi[p] * V, g: 1 / 40 }); else if (this.mode[p] === 2 || this.val[p]) o.push({ n, v: V, g: 1 / 35000 }); } return o;
   }
   key() { if (this.dirty) { let s = '', ds = []; for (let p = 0; p < this.np; p++) if (this.pn[p] >= 0) { const d = this.duty[p]; s += this.mode[p] + (d !== null ? 'd' + d : this.val[p] ? 'h' : 'l'); if (d !== null && this.mode[p] === 1 && !ds.includes(d)) ds.push(d); } this.k = s; this.ds = ds.sort((a, b) => a - b); this.dirty = false; } return this.k; }
   levels(d) { return this.duty.map((q, p) => q !== null ? (d === null ? q : d < q ? 1 : 0) : this.val[p]); }
@@ -109,7 +114,7 @@ class Runner {
     const C = this.C; let r; const hi = this.levels(d);
     for (let it = 0; it < 30; it++) {
       const k = C.dyn ? null : tag + this.k + (C.logic.length ? '|' + C.logKey() : ''); r = k !== null ? C.cache.get(k) : null;
-      if (!r) { const x = C.solve(this.drive(hi), 0, dt), m = C.measure(x); r = { x: C.dyn ? x : x.slice(), m, lo: m, hi: m }; if (!C.dyn) for (let p = 0; p < this.np; p++) if (this.mode[p] === 1 && this.pn[p] >= 0) { const i = Math.abs(hi[p] * 5 - x[this.pn[p]]) / 40; if (i > .042) this.note(`Pin ${this.pname(p)} is passing ${Math.round(i * 1000)} mA. Its limit is 40 mA. Use a resistor, or a transistor for motors.`); } if (!C.converged) this.note('Part of this circuit is hard to solve, so readings may be off.'); if (k !== null) { if (C.cache.size > 4000) C.cache.clear(); C.cache.set(k, r); } }
+      if (!r) { const x = C.solve(this.drive(hi), 0, dt), m = C.measure(x); r = { x: C.dyn ? x : x.slice(), m, lo: m, hi: m }; if (!C.dyn) for (let p = 0; p < this.np; p++) if (this.mode[p] === 1 && this.pn[p] >= 0) { const i = Math.abs(hi[p] * this.vcc - x[this.pn[p]]) / 40; if (i > .042) this.note(`Pin ${this.pname(p)} is passing ${Math.round(i * 1000)} mA. Its limit is 40 mA. Use a resistor, or a transistor for motors.`); } if (!C.converged) this.note('Part of this circuit is hard to solve, so readings may be off.'); if (k !== null) { if (C.cache.size > 4000) C.cache.clear(); C.cache.set(k, r); } }
       if (!C.logic.length || !C.step(r.x)) break;
     } return r;
   }
@@ -144,11 +149,11 @@ class Runner {
   tone(p, f, d) { this.t += 6; if (this.tonePin >= 0 && this.tonePin !== p) return; this.toneOff = d ? this.t + d * 1000 : 0; this.tonePin = p; if (this.duty[p] !== .5 || this.freq[p] !== f || this.mode[p] !== 1) this.set(p, () => { this.mode[p] = 1; this.duty[p] = .5; this.val[p] = 1; this.freq[p] = f; }); }
   noTone(p) { if (this.tonePin === p) { this.set(p, () => { this.duty[p] = null; this.val[p] = 0; this.freq[p] = 0; }); this.tonePin = -1; this.toneOff = 0; } }
   level(p) { const n = this.pn[p]; if (this.floating(p)) return null; return n < 0 ? 0 : this.sol(0).x[n]; }
-  dr(p) { this.t += 4; if (!(p >= 0 && p < this.np)) { this.note(`There's no pin ${p} on this board.`); return 0; } if (this.mode[p] === 1) return this.duty[p] !== null ? +(Math.random() < this.duty[p]) : this.val[p]; this.sync(this.t); if (this.mode[p] === 2 && this.pn[p] === -2) return 1; const v = this.level(p); if (v === null) { this.note(`Pin ${this.pname(p)} isn't connected to anything firm, so it reads randomly. Use INPUT_PULLUP or a pull-down resistor.`); return Math.random() < .5 ? 1 : 0; } return this.lastD[p] = v > 3 ? 1 : v < 1.5 ? 0 : this.lastD[p] || 0; }
-  ar(p) { this.t += 112; const B = this.B; if (p < B.na) p += B.a0; if (p < B.a0 || p >= B.a0 + B.na) return 0; this.sync(this.t); const v = this.level(p); if (v === null) { this.note(`Pin ${this.pname(p)} isn't connected to anything, so it reads random values.`); return 250 + Math.floor(Math.random() * 200); } return Math.max(0, Math.min(1023, Math.floor(v / 5 * 1024))); }
+  dr(p) { this.t += 4; if (!(p >= 0 && p < this.np)) { this.note(`There's no pin ${p} on this board.`); return 0; } if (this.mode[p] === 1) return this.duty[p] !== null ? +(Math.random() < this.duty[p]) : this.val[p]; this.sync(this.t); if (this.mode[p] === 2 && this.pn[p] === -2) return 1; const v = this.level(p); if (v === null) { this.note(`Pin ${this.pname(p)} isn't connected to anything firm, so it reads randomly. Use INPUT_PULLUP or a pull-down resistor.`); return Math.random() < .5 ? 1 : 0; } return this.lastD[p] = v > .6 * this.vcc ? 1 : v < .3 * this.vcc ? 0 : this.lastD[p] || 0; }
+  ar(p) { this.t += 112; const B = this.B; if (p < B.na) p += B.a0; if (p < B.a0 || p >= B.a0 + B.na) return 0; this.sync(this.t); const v = this.level(p); if (v === null) { this.note(`Pin ${this.pname(p)} isn't connected to anything, so it reads random values.`); return 250 + Math.floor(Math.random() * 200); } return Math.max(0, Math.min(1023, Math.floor(v / this.vcc * 1024))); }
   *pulseIn(p, v, to) {
     const C = this.C; for (const c of C.doc.parts) { const s = PARTS[c.t].sonar; if (!s || C.net(c.id, s[1]) !== C.pinNet[p]) continue; const pw = (this.live[c.id].pw ?? 5) > 4 || this.t < 2e4, w = pw && this.t - (this.trig[c.id] ?? -1e9) < 1e5 ? c.p.dist * 58.31 : 0; if (!w || w > 23500) { yield* this.delay(Math.min(to, 38000)); return 0; } yield* this.delay(460 + w); return Math.round(w); }
-    const t0 = this.t, lv = () => { const q = this.level(p); return q !== null && q > 2.5 ? 1 : 0; }, wait = function* (R, w) { while (lv() !== w) { if (R.t - t0 > to) return false; yield* R.delay(50); R.sync(Math.min(R.t, R.target)); } return true; }; v = v ? 1 : 0; if (!(yield* wait(this, v ^ 1)) || !(yield* wait(this, v))) return 0; const a = this.t; if (!(yield* wait(this, v ^ 1))) return 0; return this.t - a;
+    const t0 = this.t, lv = () => { const q = this.level(p); return q !== null && q > R.vcc / 2 ? 1 : 0; }, wait = function* (R, w) { while (lv() !== w) { if (R.t - t0 > to) return false; yield* R.delay(50); R.sync(Math.min(R.t, R.target)); } return true; }; v = v ? 1 : 0; if (!(yield* wait(this, v ^ 1)) || !(yield* wait(this, v))) return 0; const a = this.t; if (!(yield* wait(this, v ^ 1))) return 0; return this.t - a;
   }
   shiftOut(d, c, o, v) { for (let i = 0; i < 8; i++) { this.dw(d, (v >> (o ? 7 - i : i)) & 1); this.dw(c, 1); this.dw(c, 0); } }
   attach(p, f, m) { if (this.B.ints && !this.B.ints.includes(p)) this.note(`Pin ${this.pname(p)} can't use attachInterrupt() on this board. Use ${this.B.ints.join(' or ')}.`); else this.isr[p] = { f, m, v: null }; } detach(p) { delete this.isr[p]; }
@@ -183,8 +188,9 @@ class Runner {
   frame(us, wall = 12) {
     if (this.paused) return; this.target += us; this.deadline = performance.now() + wall;
     if (this.toneOff && this.last >= this.toneOff && this.tonePin >= 0) { const t = this.t; this.t = this.last; this.noTone(this.tonePin); this.t = t; }
-    if (this.gen) {
-      for (const p in this.isr) { const I = this.isr[p], v = this.level(+p); if (v === null) continue; const d = v > 2.5 ? 1 : 0; if (I.v !== null && d !== I.v && (I.m === 1 || (I.m === 3 && d) || (I.m === 2 && !d))) { const g = I.f(); for (let n = 0; n < 1e5 && !g.next().done; n++); } I.v = d; }
+    if (this.B && this.B.ext) this.power();
+    if (this.gen && !this.off) {
+      for (const p in this.isr) { const I = this.isr[p], v = this.level(+p); if (v === null) continue; const d = v > this.vcc / 2 ? 1 : 0; if (I.v !== null && d !== I.v && (I.m === 1 || (I.m === 3 && d) || (I.m === 2 && !d))) { const g = I.f(); for (let n = 0; n < 1e5 && !g.next().done; n++); } I.v = d; }
       while (this.t < this.target || this.paused === undefined) { this.gen.next(); if (this.paused) { this.target = Math.max(this.last, Math.min(this.target, this.t)); break; } if (performance.now() > this.deadline) { if (this.t < this.target) this.target = this.t; break; } }
     } else this.t = this.target;
     this.sync(this.target); this.publish(us);
@@ -193,7 +199,7 @@ class Runner {
     const C = this.C, T = this.accT || 1, P = C.doc.parts;
     C.meas.forEach((m, i) => { const L = this.live[m.id]; L[m.key] = this.acc ? this.acc[i] / T : 0; if (m.key === 'bz') { const sw = this.R_ ? this.R_.hi[i] - this.R_.lo[i] : 0, e = this.edge[m.id]; let f = 0; if (sw > 1) { const nn = [C.net(m.id, '+'), C.net(m.id, '-')]; for (let p = 0; p < this.np; p++) if (this.duty[p] !== null && this.mode[p] === 1 && nn.includes(C.pinNet[p])) f = this.freq[p]; if (!f) f = Math.max(...this.freq); } else if (e && this.last - e.t < 30000 && e.n > 3) f = 5e5 * (e.n - 1) / Math.max(1, e.t - e.a); L.hz = f > 20 && f < 15000 ? f : 0; } });
     if (this.acc) this.acc.fill(0); this.accT = 0;
-    if (this.B && this.R_ && !C.dyn) { const x = this.R_.x; if (this.n5 >= 0 && x[this.n5] < 4.4 || this.n5 === -1) this.note('5V is shorted to GND, or something is drawing far too much from it.');  }
+    if (this.B && !this.B.ext && this.R_ && !C.dyn) { const x = this.R_.x; if (this.n5 >= 0 && x[this.n5] < 4.4 || this.n5 === -1) this.note('5V is shorted to GND, or something is drawing far too much from it.');  }
     const warn = (L, m) => { if (!L.w && (L.tries = (L.tries || 0) + 1) > 8) { L.w = 1; this.note(m); } };
     for (const c of P) {
       const L = this.live[c.id], D = PARTS[c.t];

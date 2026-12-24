@@ -184,7 +184,7 @@ void loop() {
     delay(200);
   }
 }`),
-  () => buildEx('Thermometer', 'Show the temperature on an I²C LCD.', [['t1', 'tmp', 'g4'], ['d1', 'lcd', [36, 24]]], 'u.5V>b.b+2>r u.GND>b.b-2>k b.i4>b.b+4>r u.A0>b.i5>y b.i6>b.b-6>k b.b->d1.GND>k b.b+>d1.VCC>r u.A4>d1.SDA>g u.A5>d1.SCL>b'.replace('b.b->d1', 'b.b-10>d1').replace('b.b+>d1', 'b.b+11>d1'), `
+  () => buildEx('Thermometer', 'Show the temperature on an I²C LCD.', [['t1', 'tmp', 'g4'], ['d1', 'lcd', [36, 27]]], 'u.5V>b.b+2>r u.GND>b.b-2>k b.i4>b.b+4>r u.A0>b.i5>y b.i6>b.b-6>k b.b->d1.GND>k b.b+>d1.VCC>r u.A4>d1.SDA>g u.A5>d1.SCL>b'.replace('b.b->d1', 'b.b-10>d1').replace('b.b+>d1', 'b.b+11>d1'), `
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
@@ -513,6 +513,25 @@ void loop() {
   showDigit(3, count % 10);
 }`),
   () => buildEx('555 blinker', 'No Arduino: a timer chip, two resistors and a capacitor.', [['v1', 'bat', [-4, 17]], ['i1', 'c555', 'e8'], ['r1', 'r', 't+9', { r: 10000 }, 1], ['r2', 'r', 'b9', { r: 47000 }], ['c1', 'cap', 'd13', { c: 10 }], ['l1', 'led', 'g16', { color: 'green' }], ['r3', 'r', 'h16', { r: 470 }, 1]], 'v1.+>b.b+1>r v1.->b.b-2>k b.b+3>b.t+3>r b.d8>b.t+8>r b.i8>b.b-8>k b.i11>b.b+11>r b.d10>b.g9>y b.a10>b.a13>y b.e14>b.b-14>k b.j10>b.j17>g', '', { board: null, bbx: 4 }),
-  () => buildEx('Filter on the scope', 'Watch a resistor and capacitor round off a square wave.', [['g1', 'fgen', [-8, 14], { w: 'square', f: 10, a: 5 }], ['r1', 'r', 'c5', { r: 10000 }], ['c1', 'cap', 'c9', { c: 1 }], ['o1', 'osc', [38, 18], { td: 20, vd: 1 }]], 'g1.+>b.b+1>r g1.->b.b-2>k b.b+5>b.e5>r b.e10>b.b-10>k b.d9>o1.+>y b.b-20>o1.->k', '', { board: null, bbx: 2 })
+  () => buildEx('Filter on the scope', 'Watch a resistor and capacitor round off a square wave.', [['g1', 'fgen', [-8, 14], { w: 'square', f: 10, a: 5 }], ['r1', 'r', 'c5', { r: 10000 }], ['c1', 'cap', 'c9', { c: 1 }], ['o1', 'osc', [54, 18], { td: 20, vd: 1 }]], 'g1.+>b.b+1>r g1.->b.b-2>k b.b+5>b.e5>r b.e10>b.b-10>k b.d9>o1.+>y b.b-20>o1.->k', '', { board: null, bbx: 2 }),
+  () => buildEx('ATtiny on batteries', 'No Uno: one tiny chip, two AA cells and a fading LED.', [['v1', 'aa', [-3, 14], { n: 2 }], ['l1', 'led', 'c20'], ['r1', 'r', 'b21']], 'v1.+>b.b+2>r v1.->b.b-3>k b.b+5>b.t+5>r b.b-7>b.t-7>k b.a10>b.t+10>r b.j13>b.b-13>k b.a13>b.a25>o b.e20>b.b-20>k', `
+// The ATtiny85 runs this by itself, with no Uno.
+const int LED = 0;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+}
+
+void loop() {
+  for (int level = 0; level <= 255; level += 5) {
+    analogWrite(LED, level);
+    delay(12);
+  }
+  for (int level = 255; level >= 0; level -= 5) {
+    analogWrite(LED, level);
+    delay(12);
+  }
+}`, { board: 't85', bbx: 4, bx: 14, by: 9 }),
+  () => buildEx('Solar fan', 'No Arduino: slide the light and watch the fan and the fuse.', [['v1', 'solar', [0, 0]], ['f1', 'fuse', [11, -9]], ['m1', 'mot', [22, 0]], ['a1', 'met', [23, 18], { m: 'V' }]], 'v1.+>f1.1>r f1.2>m1.+>r v1.->m1.->k m1.+>a1.+>r m1.->a1.->k', '', { board: null, bb: 'none' })
 ];
 if (typeof module !== 'undefined') Object.assign(globalThis, { EXAMPLES, buildEx });
