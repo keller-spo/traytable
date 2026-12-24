@@ -26,7 +26,7 @@
   function area() { const r = cv.getBoundingClientRect(); if (mob()) { const t = $('#tray').getBoundingClientRect(); return [12, 118, r.width - 12, R || !t.height ? r.height - 92 : Math.min(t.top, r.height - 190) - 104]; } return [262, 126, r.width - $('#side').offsetWidth - 26, r.height - 104]; }
   function fitView() {
     const r = cv.getBoundingClientRect(); if (!r.width) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; const ex = (x, y) => { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); };
-    for (const p of doc.parts) { const q = boxOf(p); ex(q[0], q[1]); ex(q[2], q[3]); } for (const w of doc.wires) for (const q of route(w)) ex(q[0], q[1]); if (a > c) { a = b = 0; c = 60; d = 24; }
+    for (const p of doc.parts) { const q = boxOf(p, PARTS[p.t].fit); ex(q[0], q[1]); ex(q[2], q[3]); } for (const w of doc.wires) for (const q of route(w)) ex(q[0], q[1]); if (a > c) { a = b = 0; c = 60; d = 24; }
     const [x0, y0, x1, y1] = area(), z = Math.min((x1 - x0) / ((c - a + 1.5) * U), (y1 - y0) / ((d - b + 1.5) * U), 2.4); view.z = Math.max(.1, z); view.x = (x0 + x1 - (c + a) * U * view.z) / 2; view.y = (y0 + y1 - (d + b) * U * view.z) / 2; applyView();
   }
   function zoomAt(x, y, f) { const r = cv.getBoundingClientRect(), z = Math.max(.1, Math.min(8, view.z * f)); f = z / view.z; x -= r.left; y -= r.top; view.x = x - (x - view.x) * f; view.y = y - (y - view.y) * f; view.z = z; applyView(); }
@@ -57,7 +57,7 @@
   }
   // ---------- render
   const G = new Map(), tf = c => `translate(${c.x * U} ${c.y * U}) rotate(${c.r * 90})`;
-  const drawPart = c => { const D = PARTS[c.t], b = D.box; return `<g transform="${tf(c)}">${D.draw(c)}<rect class="sb" x="${b[0] * U - 2}" y="${b[1] * U - 2}" width="${(b[2] - b[0]) * U + 4}" height="${(b[3] - b[1]) * U + 4}" rx="4"/></g>`; };
+  const drawPart = c => { const D = PARTS[c.t], b = D.box; return `<g transform="${tf(c)}">${D.usb || ''}${D.draw(c)}<rect class="sb" x="${b[0] * U - 2}" y="${b[1] * U - 2}" width="${(b[2] - b[0]) * U + 4}" height="${(b[3] - b[1]) * U + 4}" rx="4"/></g>`; };
   const under = c => isBB(c) || (isB(c) && !PARTS[c.t].board.plug);
   function render() {
     lU.textContent = lP.textContent = ''; G.clear();
@@ -109,17 +109,13 @@
     const ids = new Set(grp.map(q => q.id)), ws = doc.wires.filter(w => ids.has(w.a[0]) || ids.has(w.b[0])).map(w => ({ w, both: ids.has(w.a[0]) && ids.has(w.b[0]), m: (w.m || []).map(p => p.slice()), s: w.s, a: pos(w.a), b: pos(w.b) })), o = grp.map(q => [q, q.x, q.y]);
     act = { ...base, k: 'part', o, ws, undo() { o.forEach(([q, a, b]) => { q.x = a; q.y = b; }); ws.forEach(z => { z.w.m = z.m; z.w.s = z.s; }); render(); } };
   }
-  // moving part of a wire. Ends that move look for a new hole; nothing is changed until you let go
-  const pinAt = q => { let b = null; for (const c of doc.parts) { const D = PARTS[c.t], [lx, ly] = rot(q[0] - c.x, q[1] - c.y, (4 - c.r) % 4), z = D.box; if (lx < z[0] - 1 || ly < z[1] - 1 || lx > z[2] + 1 || ly > z[3] + 1) continue; for (const p of D.pins) if (Math.abs(p.x - lx) < .01 && Math.abs(p.y - ly) < .01) { if (!D.bb) return [c.id, p.k]; b = [c.id, p.k]; } } return b; };
   const keep = w => ({ m: (w.m || []).map(p => p.slice()), s: w.s, a: w.a, b: w.b });
   const back = (w, k) => { w.m = k.m; w.s = k.s; w.a = k.a; w.b = k.b; delete w._a; delete w._b; delete w._aBad; delete w._bBad; };
   function snapTo(q, nbs, tol = .8) { guide = null; const o = q.slice(); for (const n of nbs) if (n) { if (Math.abs(o[0] - n[0]) < tol && Math.abs(o[1] - n[1]) > .4) { o[0] = n[0]; guide = [n, o]; } else if (Math.abs(o[1] - n[1]) < tol && Math.abs(o[0] - n[0]) > .4) { o[1] = n[1]; guide = [n, o]; } } return o; }
   // Dragging a run slides it sideways. Plugged ends stay plugged and grow a riser to meet it.
-  // The one exception is a straight jumper between two breadboard holes: it moves whole when both ends land on holes.
   function moveSeg(A, x, y) {
     const { w, i, P } = A, a = P[i], b = P[i + 1], n = P.length - 1, hz = a[1] === b[1], vt = a[0] === b[0], e0 = i === 0, e1 = i + 1 === n; let dx = x - A.x, dy = y - A.y;
-    w.s = null; guide = null; delete w._a; delete w._b; A.na = A.nb = null;
-    if (e0 && e1 && isBB(part(A.old.a[0])) && isBB(part(A.old.b[0]))) { const q = [Math.round(dx), Math.round(dy)], p0 = [a[0] + q[0], a[1] + q[1]], p1 = [b[0] + q[0], b[1] + q[1]], ta = pinAt(p0), tb = pinAt(p1); if (ta && tb && isBB(part(ta[0])) && isBB(part(tb[0]))) { A.na = ta; A.nb = tb; w._a = p0; w._b = p1; w.m = []; hint(`${pinName(ta)}  to  ${pinName(tb)}`); return; } }
+    w.s = null; guide = null;
     if (hz) dx = 0; else if (vt) dy = 0; const d = [Math.round(dx * 2) / 2, Math.round(dy * 2) / 2], k = hz ? 1 : 0;
     if (hz || vt) { if ((e0 || e1) && Math.abs(d[k]) < .6) d[k] = 0; for (const q of [e0 ? null : P[i - 1], e1 ? null : P[i + 2]]) if (q && Math.abs(a[k] + d[k] - q[k]) < .6) d[k] = q[k] - a[k]; }
     const mv = q => [q[0] + d[0], q[1] + d[1]], Q = [...P.slice(0, i + (e0 ? 1 : 0)), mv(a), mv(b), ...P.slice(i + 1 + (e1 ? 0 : 1))]; w.m = Q.slice(1, -1).map(q => q.slice()); hint(`${pinName(A.old.a)}  to  ${pinName(A.old.b)}`);
@@ -186,7 +182,7 @@
     else if (a.k === 'part' && a.moved) { render(); commit(); }
     else if (a.k === 'seg' || a.k === 'end' || a.k === 'bend' || a.k === 'add') {
       const w = a.w; if (!a.moved) { if (a.k === 'end' && a.tapPin) return startWire(a.tapPin, { sx: a.sx, sy: a.sy, x, y }), act = null; if (a.k === 'seg') { const v = a.P[a.i], n = a.P[a.i + 1], q = v[0] === n[0] ? [v[0], Math.round(a.q[1] * 2) / 2] : v[1] === n[1] ? [Math.round(a.q[0] * 2) / 2, v[1]] : a.q; selWire(w, { i: a.i, p: q }); hint('Drag the point to bend, or drag the wire to move it', 2600); } return; }
-      if (a.k === 'seg') { if (a.na && a.nb) { w.a = a.na; w.b = a.nb; w.s = a.old.s; } delete w._a; delete w._b; hint(); }
+      if (a.k === 'seg') hint();
       if (a.k === 'end') { if (!a.t) { back(w, a.old); hint('No hole there, so the wire went back', 2600); } else { w[a.e ? 'b' : 'a'] = a.t; delete w._a; delete w._b; delete w._aBad; delete w._bBad; hint(); } }
       if (!w.s) slim(w); sel = { k: 'w', id: w.id, pt: null }; render(); commit();
     }
