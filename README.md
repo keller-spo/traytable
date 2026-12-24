@@ -12,10 +12,22 @@
 
 There is nothing to install and no account. Circuits autosave in the browser, and **Save** gives you a file you can keep or share.
 
+### As a desktop app
+
+The [`app`](app) folder wraps the same page in its own window, with normal Open and Save boxes. To build it you need Node.js:
+
+```
+cd app
+npm install
+npm run win      # or: npm run mac, npm run linux
+```
+
+The installer and a no-install version land in `app/dist`. They aren't signed, so Windows may warn about an unknown publisher the first time. The Mac version hasn't been tried.
+
 ## What it does
 
 - **Boards:** Uno, Nano, Mega 2560, Leonardo and Micro, a bare ATtiny85 that runs on batteries, plus mini, half and full-size breadboards.
-- **Parts:** 81 more, including almost everything in the common "Most Complete" Uno starter kits: 1602 LCD, keypad, joystick, rotary encoder, servo, stepper, relay, 7-segment displays, LED matrix, RFID, clock module, gyro, DHT11, ultrasonic, motion and IR remote. Also AA packs, a solar panel and fuses that really blow.
+- **Parts:** 83 more, including almost everything in the common "Most Complete" Uno starter kits: 1602 LCD, keypad, joystick, rotary encoder, servo, stepper, relay, 7-segment displays, LED matrix, RFID, clock module, gyro, DHT11, ultrasonic, motion and IR remote. Also AA packs, a solar panel and fuses that really blow.
 - **Chips:** 74HC595, L293D, 555, op-amp, comparator, optocoupler, logic gates, flip-flops and counters.
 - **Instruments:** multimeter, oscilloscope, function generator and bench supply.
 - **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
@@ -25,6 +37,14 @@ There is nothing to install and no account. Circuits autosave in the browser, an
 - **Your look:** 8 themes and 8 canvas backgrounds, from plain to graph paper, blueprint and cutting mat.
 
 There are 25 examples to start from.
+
+## Files, Fritzing and Tinkercad
+
+**Save** makes one `.fzz` file. It opens in TrayTable and in [Fritzing](https://fritzing.org), with the parts, wires, wire colours and code in place. TrayTable also opens circuits made in Fritzing, and tells you if it had to leave out a part it doesn't have.
+
+A file changed in Fritzing opens here with Fritzing's changes. Fritzing has no simulator settings for most parts, so things like a knob's position go back to their defaults.
+
+Tinkercad can't open circuit files from any other program, so there is no way to send it one. **File > Parts and wiring list** gives you every connection for rebuilding a circuit there, and **Copy code** copies the sketch.
 
 ## Libraries
 
@@ -59,6 +79,8 @@ Always check a circuit on real hardware before relying on it.
 | Key | Action |
 | --- | --- |
 | Ctrl+Enter | Run or stop |
+| Ctrl+S, Ctrl+Shift+S | Save, save as |
+| Ctrl+O | Open |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | R | Rotate |
 | Ctrl+C, Ctrl+V | Copy, paste |
@@ -85,12 +107,15 @@ npm run build   # rebuilds TrayTable.html and index.html
 | `src/art.js` | What each part looks like and how it moves |
 | `src/icons.js` | Drawings built from `icons/` by `node tools/icons.js` |
 | `src/route.js`, `src/wires.js` | Wire paths, colours and grouping |
+| `src/fritz.js` | Reads and writes Fritzing `.fzz` files |
+| `src/fzmap.js` | Which Fritzing part matches which of ours, made by `tools/fritzing-map.py` |
 | `src/ui.js` | Editor, wiring and run loop |
+| `app/` | Desktop app |
 
 ## Licence
 
 The code is MIT.
 
-Many part drawings are adapted from the [Fritzing parts library](https://github.com/fritzing/fritzing-parts) and stay under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). That covers `icons/`, `src/icons.js`, `src/art.js` and the drawing code in `src/parts.js`. They were split up, recoloured and animated. If you share them, credit Fritzing and keep the same licence.
+Many part drawings are adapted from the [Fritzing parts library](https://github.com/fritzing/fritzing-parts) and stay under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). That covers `icons/`, `src/icons.js`, `src/art.js`, `src/fzmap.js` and the drawing code in `src/parts.js`. They were split up, recoloured and animated. If you share them, credit Fritzing and keep the same licence.
 
-TrayTable is an independent project. It is not affiliated with or endorsed by Autodesk or Arduino. Tinkercad is a trademark of Autodesk, and Arduino is a trademark of Arduino SA.
+TrayTable is an independent project. It is not affiliated with or endorsed by Autodesk, Arduino or Fritzing. Tinkercad is a trademark of Autodesk, and Arduino is a trademark of Arduino SA.
