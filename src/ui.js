@@ -114,13 +114,15 @@
   const keep = w => ({ m: (w.m || []).map(p => p.slice()), s: w.s, a: w.a, b: w.b });
   const back = (w, k) => { w.m = k.m; w.s = k.s; w.a = k.a; w.b = k.b; delete w._a; delete w._b; delete w._aBad; delete w._bBad; };
   function snapTo(q, nbs, tol = .8) { guide = null; const o = q.slice(); for (const n of nbs) if (n) { if (Math.abs(o[0] - n[0]) < tol && Math.abs(o[1] - n[1]) > .4) { o[0] = n[0]; guide = [n, o]; } else if (Math.abs(o[1] - n[1]) < tol && Math.abs(o[0] - n[0]) > .4) { o[1] = n[1]; guide = [n, o]; } } return o; }
+  // Dragging a run slides it sideways. Plugged ends stay plugged and grow a riser to meet it.
+  // The one exception is a straight jumper between two breadboard holes: it moves whole when both ends land on holes.
   function moveSeg(A, x, y) {
-    const { w, i, P, old } = A, a = P[i], b = P[i + 1], hz = a[1] === b[1], vt = a[0] === b[0], e0 = i === 0, e1 = i + 1 === P.length - 1, ends = e0 || e1, g = ends ? 1 : 2; let dx = Math.round((x - A.x) * g) / g, dy = Math.round((y - A.y) * g) / g;
-    if (!(e0 && e1)) { if (hz) dx = 0; else if (vt) dy = 0; } w.s = null; w.m = old.m.map(p => p.slice()); guide = null;
-    const mv = (n, q) => { if (n === 0) { w._a = q; const t = pinAt(q); w._aBad = !t; A.na = t; } else if (n === P.length - 1) { w._b = q; const t = pinAt(q); w._bBad = !t; A.nb = t; } else w.m[n - 1] = q; };
-    let d = [dx, dy]; if (!ends) { for (const n of [P[i - 1], P[i + 2]]) if (n) { if (vt && Math.abs(a[0] + dx - n[0]) < .6) d[0] = n[0] - a[0]; if (hz && Math.abs(a[1] + dy - n[1]) < .6) d[1] = n[1] - a[1]; } }
-    mv(i, [a[0] + d[0], a[1] + d[1]]); mv(i + 1, [b[0] + d[0], b[1] + d[1]]);
-    const t = A.na || A.nb; if (ends) hint((e0 && w._aBad) || (e1 && w._bBad) ? 'No hole here' : [e0 && A.na && pinName(A.na), e1 && A.nb && pinName(A.nb)].filter(Boolean).join('  to  ')); void t;
+    const { w, i, P } = A, a = P[i], b = P[i + 1], n = P.length - 1, hz = a[1] === b[1], vt = a[0] === b[0], e0 = i === 0, e1 = i + 1 === n; let dx = x - A.x, dy = y - A.y;
+    w.s = null; guide = null; delete w._a; delete w._b; A.na = A.nb = null;
+    if (e0 && e1 && isBB(part(A.old.a[0])) && isBB(part(A.old.b[0]))) { const q = [Math.round(dx), Math.round(dy)], p0 = [a[0] + q[0], a[1] + q[1]], p1 = [b[0] + q[0], b[1] + q[1]], ta = pinAt(p0), tb = pinAt(p1); if (ta && tb && isBB(part(ta[0])) && isBB(part(tb[0]))) { A.na = ta; A.nb = tb; w._a = p0; w._b = p1; w.m = []; hint(`${pinName(ta)}  to  ${pinName(tb)}`); return; } }
+    if (hz) dx = 0; else if (vt) dy = 0; const d = [Math.round(dx * 2) / 2, Math.round(dy * 2) / 2], k = hz ? 1 : 0;
+    if (hz || vt) { if ((e0 || e1) && Math.abs(d[k]) < .6) d[k] = 0; for (const q of [e0 ? null : P[i - 1], e1 ? null : P[i + 2]]) if (q && Math.abs(a[k] + d[k] - q[k]) < .6) d[k] = q[k] - a[k]; }
+    const mv = q => [q[0] + d[0], q[1] + d[1]], Q = [...P.slice(0, i + (e0 ? 1 : 0)), mv(a), mv(b), ...P.slice(i + 1 + (e1 ? 0 : 1))]; w.m = Q.slice(1, -1).map(q => q.slice()); hint(`${pinName(A.old.a)}  to  ${pinName(A.old.b)}`);
   }
   function moveEnd(A, x, y, rad) {
     const { w, e, old } = A; if (!old.s && !old.m.length) old.s = pref === 'line' ? 'short' : pref; const t = pinNear(x, y, Math.max(rad, .9), true), far = e ? pos(old.a) : pos(old.b); A.t = t && !same(t, e ? old.a : old.b) ? t : null; const q = A.t ? pos(A.t) : snapTo([x, y], [far]); w[e ? '_b' : '_a'] = q; w[e ? '_bBad' : '_aBad'] = !A.t; if (A.t) guide = null;
@@ -184,7 +186,7 @@
     else if (a.k === 'part' && a.moved) { render(); commit(); }
     else if (a.k === 'seg' || a.k === 'end' || a.k === 'bend' || a.k === 'add') {
       const w = a.w; if (!a.moved) { if (a.k === 'end' && a.tapPin) return startWire(a.tapPin, { sx: a.sx, sy: a.sy, x, y }), act = null; if (a.k === 'seg') { const v = a.P[a.i], n = a.P[a.i + 1], q = v[0] === n[0] ? [v[0], Math.round(a.q[1] * 2) / 2] : v[1] === n[1] ? [Math.round(a.q[0] * 2) / 2, v[1]] : a.q; selWire(w, { i: a.i, p: q }); hint('Drag the point to bend, or drag the wire to move it', 2600); } return; }
-      if (a.k === 'seg') { const e0 = a.i === 0, e1 = a.i + 1 === a.P.length - 1; if ((e0 && !a.na) || (e1 && !a.nb) || (a.na && a.nb && same(a.na, a.nb))) { back(w, a.old); hint('No hole there, so the wire went back', 2600); } else { if (e0) w.a = a.na; if (e1) w.b = a.nb; if (e0 && e1) w.s = a.old.s; delete w._a; delete w._b; delete w._aBad; delete w._bBad; hint(); } }
+      if (a.k === 'seg') { if (a.na && a.nb) { w.a = a.na; w.b = a.nb; w.s = a.old.s; } delete w._a; delete w._b; hint(); }
       if (a.k === 'end') { if (!a.t) { back(w, a.old); hint('No hole there, so the wire went back', 2600); } else { w[a.e ? 'b' : 'a'] = a.t; delete w._a; delete w._b; delete w._aBad; delete w._bBad; hint(); } }
       if (!w.s) slim(w); sel = { k: 'w', id: w.id, pt: null }; render(); commit();
     }

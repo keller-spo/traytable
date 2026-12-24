@@ -46,7 +46,8 @@ Always check a circuit on real hardware before relying on it.
 | Do this | To |
 | --- | --- |
 | Click a pin, then another | Add a wire |
-| Drag a wire | Move it |
+| Drag a wire | Slide it. Its ends stay plugged in |
+| Drag a straight jumper on the breadboard | Move the whole jumper to other holes |
 | Click a wire | Add a point you can drag |
 | Drag a point | Bend it. It snaps straight when it lines up |
 | Drag an end | Plug it in somewhere else |
