@@ -22,7 +22,7 @@ const Router = (() => {
     let end = -1;
     while (hk.length) {
       const k = pop(); if (done[k] === stamp) continue; done[k] = stamp; const n = k >> 2, d = k & 3; if (n === Bn) { end = k; break; } const x = n % w, y = (n / w) | 0;
-      for (let q = 0; q < 4; q++) { if (q === (d + 2) % 4) continue; const X = x + DX[q], Y = y + DY[q]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const m = Y * w + X, hz = !(q & 1); let c = dist[k] + (1 + (m === Bn ? 0 : C[m])) / S + (q !== d ? turn : 0); if (m !== Bn) { if ((hz ? H : V)[m]) c += 2.6; if ((hz ? V : H)[m]) c += .3; if (E[m]) c += 3; } const z = m * 4 + q; if (seen[z] !== stamp || c < dist[z] - 1e-6) { dist[z] = c; seen[z] = stamp; from[z] = k; push(z, c + est(X, Y)); } }
+      for (let q = 0; q < 4; q++) { if (q === (d + 2) % 4) continue; const X = x + DX[q], Y = y + DY[q]; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const m = Y * w + X, hz = !(q & 1); let c = dist[k] + (1 + (m === Bn ? 0 : C[m])) / S + (q !== d ? turn : 0); if (m !== Bn) { if ((hz ? H : V)[m]) c += 2.6; if (hz ? H[m - w] || H[m + w] : V[m - 1] || V[m + 1]) c += .1; if ((hz ? V : H)[m]) c += .3; if (E[m]) c += 3; } const z = m * 4 + q; if (seen[z] !== stamp || c < dist[z] - 1e-6) { dist[z] = c; seen[z] = stamp; from[z] = k; push(z, c + est(X, Y)); } }
     }
     if (end < 0) return null; const p = []; for (let k = end; k >= 0; k = from[k]) { const n = k >> 2; p.push([n % w / S + g.x0, ((n / w) | 0) / S + g.y0]); } p.reverse(); return clean(p).slice(1, -1);
   }

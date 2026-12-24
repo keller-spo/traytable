@@ -1,6 +1,6 @@
 // Bundles src/ into one file that works by itself. No dependencies: node build.js
 const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8');
-const js = ['lang.js', 'parts.js', 'examples.js', 'sim.js', 'route.js', 'ui.js'].map(read).join('\n').replace(/<\/script/g, '<\\/script');
+const js = ['lang.js', 'parts.js', 'examples.js', 'sim.js', 'route.js', 'wires.js', 'ui.js'].map(read).join('\n').replace(/<\/script/g, '<\\/script');
 const page = read('app.html').replace('/*CSS*/', () => read('style.css')).replace('/*JS*/', () => js);
 fs.writeFileSync(path.join(__dirname, 'TrayTable.html'), page.replace('<!--PWA-->\n', ''));
 fs.writeFileSync(path.join(__dirname, 'index.html'), page.replace('<!--PWA-->', '<link rel="manifest" href="manifest.webmanifest">'));

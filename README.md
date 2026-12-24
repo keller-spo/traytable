@@ -21,6 +21,8 @@ There is nothing to install and no account. Circuits autosave in the browser, an
 - **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
 - **Real circuit maths:** currents and voltages are solved, so a missing resistor burns out the LED and a floating pin reads random values.
 - **Tidy wiring:** click two pins and the wire takes the shortest clean path, with up to five route shapes to pick from. Printed labels stay readable where a wire crosses them.
+- **Smart wire colours:** wires to the same part share a colour, so an LCD's signal wires all come out orange. Power stays red and ground black unless you turn that off. Pick any of 24 named colours, or your own, for one wire or a whole group.
+- **Your look:** 8 themes and 8 canvas backgrounds, from plain to graph paper, blueprint and cutting mat.
 
 There are 23 examples to start from.
 
@@ -59,6 +61,7 @@ Always check a circuit on real hardware before relying on it.
 | Ctrl+Enter | Run or stop |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
 | R | Rotate |
+| Ctrl+C, Ctrl+V | Copy, paste |
 | Ctrl+D | Duplicate |
 | Delete | Delete |
 | F | Fit to screen |

@@ -15,7 +15,7 @@
 </head>
 <body>
 <section id="stage">
-  <svg id="cv" tabindex="0" aria-label="Circuit workspace"><defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r=".9" class="gdot"/></pattern><pattern id="gl" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M10 0V50M20 0V50M30 0V50M40 0V50M0 10H50M0 20H50M0 30H50M0 40H50" class="gl1"/><path d="M0 0H50M0 0V50" class="gl2"/></pattern></defs><g id="w"><rect id="bgr" x="-20000" y="-20000" width="40000" height="40000"/><g id="lU"></g><g id="lP"></g><g id="lW"></g><g id="lL"></g><g id="lO"></g></g></svg>
+  <svg id="cv" tabindex="0" aria-label="Circuit workspace"><defs><pattern id="gd" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" class="gdot"/></pattern><pattern id="gl" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0H50M0 0V50" class="gl2"/></pattern><pattern id="gf" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M10 0V50M20 0V50M30 0V50M40 0V50M0 10H50M0 20H50M0 30H50M0 40H50" class="gl1"/><path d="M0 0H50M0 0V50" class="gl2"/></pattern><pattern id="gc" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 16.500v7M16.500 20h7" class="gl2"/></pattern><pattern id="gi" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H24M0 0V24" class="gl2"/></pattern></defs><g id="w"><rect id="bgr" x="-20000" y="-20000" width="40000" height="40000"/><g id="lU"></g><g id="lP"></g><g id="lW"></g><g id="lL"></g><g id="lO"></g></g></svg>
   <div id="hint" role="status"></div>
   <div id="notes"></div>
 </section>
@@ -23,11 +23,12 @@
   <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#1b2330"/><path d="M8 21v-8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="22" r="3" fill="#fff"/><circle cx="24" cy="22" r="3" fill="#fff"/></svg>
   <input id="name" aria-label="Project name" spellcheck="false" maxlength="60">
   <button id="bMenu" class="ib" aria-label="Menu" aria-expanded="false" data-i="menu"></button>
-  <div id="menu"><button id="bEx" data-i="grid">Examples</button><button id="bNew" data-i="file">New</button><button id="bOpen" data-i="open">Open</button><button id="bSave" data-i="save">Save</button><button id="bBom" data-i="list">Parts list</button><button id="bTheme" data-i="moon" class="ico" title="Light or dark"><span>Theme</span></button><button id="bBg" data-i="bg" class="ico" title="Change background"><span>Background</span></button><button id="bSound" data-i="sound" class="ico" title="Buzzer sound" aria-pressed="true"><span>Sound</span></button></div>
+  <div id="menu"><button id="bEx" data-i="grid">Examples</button><button id="bNew" data-i="file">New</button><button id="bOpen" data-i="open">Open</button><button id="bSave" data-i="save">Save</button><button id="bBom" data-i="list">Parts list</button><button id="bLook" data-i="look">Appearance</button><button id="bSound" data-i="sound" class="ico" title="Buzzer sound" aria-pressed="true"><span>Sound</span></button></div>
   <input type="file" id="file" accept=".json,.ino,.txt,application/json" hidden>
   <button id="bRun"><span id="runI"></span><span id="runT">Run</span></button>
 </header>
-<div id="tools"><button id="bUndo" class="ib" data-i="undo" aria-label="Undo" title="Undo (Ctrl+Z)"></button><button id="bRedo" class="ib" data-i="redo" aria-label="Redo" title="Redo (Ctrl+Y)"></button><i></i><button id="bRot" class="ib" data-i="rotate" aria-label="Rotate" title="Rotate (R)"></button><button id="bDup" class="ib" data-i="copy" aria-label="Duplicate" title="Duplicate (Ctrl+D)"></button><button id="bDel" class="ib" data-i="trash" aria-label="Delete" title="Delete (Del)"></button><i></i><button id="bTidy" class="ib" data-i="tidy" aria-label="Tidy all wires" title="Tidy all wires"></button></div>
+<div id="tools" role="toolbar" aria-label="Circuit tools"><button id="bUndo" data-i="undo" title="Undo (Ctrl+Z)"><span>Undo</span></button><button id="bRedo" data-i="redo" title="Redo (Ctrl+Y)"><span>Redo</span></button><i></i><button id="bCopy" data-i="copy" title="Copy part (Ctrl+C)"><span>Copy</span></button><button id="bPaste" data-i="paste" title="Paste (Ctrl+V)"><span>Paste</span></button><button id="bRot" data-i="rotate" title="Rotate (R)"><span>Rotate</span></button><button id="bDel" data-i="trash" title="Delete (Del)"><span>Delete</span></button><i></i><button id="bCol" class="dd" title="Wire colour"><b id="cDot"></b><span id="cName">Auto</span></button><button id="bRoute" class="dd" data-i="route" title="Wire shape"><span id="rName">Shortest</span></button><button id="bTidy" data-i="tidy" title="Tidy every wire"><span>Tidy</span></button></div>
+<div id="pop" hidden></div>
 <div id="zoom"><button id="zO" class="ib" data-i="minus" aria-label="Zoom out"></button><button id="zF" class="ib" data-i="fit" aria-label="Fit to screen" title="Fit (F)"></button><button id="zI" class="ib" data-i="plus" aria-label="Zoom in"></button></div>
 <div id="insp" hidden></div>
 <div id="wbar" hidden></div>
@@ -43,6 +44,7 @@
 </section>
 <nav id="tabs"><button data-v="circuit" class="on" data-i="circuit">Circuit</button><button data-v="code" data-i="code">Code</button><button data-v="serial" data-i="serial">Serial</button></nav>
 <dialog id="dEx"><div class="dh"><h2>Examples</h2><button class="ib" data-i="x" data-close aria-label="Close"></button></div><div id="exL"></div></dialog>
+<dialog id="dLook"><div class="dh"><h2>Appearance</h2><button class="ib" data-i="x" data-close aria-label="Close"></button></div><h3>Theme</h3><div id="thL" class="lk"></div><h3>Background</h3><div id="bgL" class="lk"></div></dialog>
 <dialog id="dBom"><div class="dh"><h2>Parts list</h2><button class="ib" data-i="x" data-close aria-label="Close"></button></div><div id="bomL"></div><button id="bCsv" class="wide">Download as CSV</button></dialog>
 <script>
 /*JS*/

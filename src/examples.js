@@ -4,7 +4,7 @@ function buildEx(name, about, parts, wires, code, o = {}) {
   const B = o.board === undefined ? 'uno' : o.board, bbx = o.bbx ?? 32, bt = o.bb || 'bb';
   const d = { name, parts: [], wires: [], code: code.trim() + '\n', about }; if (B) d.parts.push(newPart(B, 'u', o.bx || 0, o.by || 0)); if (bt !== 'none') d.parts.push(newPart(bt, 'b', bbx, 1));
   for (const [id, t, at, p, r] of parts) { let x, y; if (typeof at === 'string') { const h = PARTS[bt].pin[at]; x = bbx + h.x; y = 1 + h.y; } else[x, y] = at; const c = newPart(t, id, x, y, p); c.r = r || 0; d.parts.push(c); }
-  (wires.trim() ? wires.trim().split(/\s+/) : []).forEach((w, i) => { const [a, b, c] = w.split('>'), q = s => { const j = s.indexOf('.'); return [s.slice(0, j), s.slice(j + 1)]; }; d.wires.push({ id: 'w' + i, a: q(a), b: q(b), m: [], s: 'short', c: WC[c] }); });
+  (wires.trim() ? wires.trim().split(/\s+/) : []).forEach((w, i) => { const [a, b, c] = w.split('>'), q = s => { const j = s.indexOf('.'); return [s.slice(0, j), s.slice(j + 1)]; }; d.wires.push({ id: 'w' + i, a: q(a), b: q(b), m: [], s: 'short', k: 1, c: WC[c] }); });
   return d;
 }
 const EXAMPLES = [
