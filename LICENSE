@@ -23,7 +23,7 @@ SOFTWARE.
 ---
 
 The licence above covers the code. Part drawings adapted from the Fritzing parts
-library (icons/, src/icons.js, src/art.js, src/fzmap.js and the drawing code in src/parts.js,
+library (icons/, docs/, src/icons.js, src/art.js, src/fzmap.js and the drawing code in src/parts.js,
 and the copies of them inside TrayTable.html and index.html) are licensed under
 CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
 Source: https://github.com/fritzing/fritzing-parts
