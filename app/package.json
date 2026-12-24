@@ -1,7 +1,7 @@
 {
   "name": "traytable",
   "productName": "TrayTable",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Build, code and test Arduino circuits offline",
   "author": "MrOverlord-sys",
   "license": "MIT",

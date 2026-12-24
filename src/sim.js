@@ -126,6 +126,11 @@ class Runner {
     for (const d of [...ds, 1]) { const w = d - a, q = this.settle('s' + a, a, 0); if (!r) r = { x: q.x, m: q.m.map(z => z * w), lo: q.m.slice(), hi: q.m.slice(), seg: [[a, q.m]] }; else { q.m.forEach((z, i) => { r.m[i] += z * w; if (z < r.lo[i]) r.lo[i] = z; if (z > r.hi[i]) r.hi[i] = z; }); r.seg.push([a, q.m]); } a = d; }
     if (!C.logic.length) C.cache.set(ck, r); return r;
   }
+  /* Voltage at a pin or hole against ground, averaged over fading. Null where nothing is joined on */
+  volt(id, k) {
+    const C = this.C, w = C.net(id, k); if (w === C.gnd) return 0; const n = C.idx.get(w), at = x => x && n < x.length ? x[n] : null; if (n === undefined) return null; if (C.dyn || C.logic.length || !this.ds || !this.ds.length) return at(C.dyn ? C.x : this.R_ && this.R_.x);
+    this.key(); let a = 0, s = 0; for (const d of [...this.ds, 1]) { const v = at(this.settle('s' + a, a, 0).x); if (v === null) return null; s += v * (d - a); a = d; } return s;
+  }
   floating(p) { const C = this.C, n = this.pn[p]; if (n === -1) return false; if (n === -2) return true; this.key(); const k = 'f' + p + this.k + (C.logic.length ? C.logKey() : ''); if (C.cache.has(k)) return C.cache.get(k); const s = C.x && C.x.slice(), dr = this.drive(this.levels(null)), a = C.solve(dr, 0, 1e-3)[n], b = C.solve(dr, 5, 1e-3)[n]; if (s) C.x = s; const f = Math.abs(a - b) > .5; C.cache.set(k, f); return f; }
   sync(T) {
     let dt = T - this.last; if (dt <= 0) return; const C = this.C, n = C.meas.length; if (!this.acc || this.acc.length !== n) this.acc = new Float64Array(n);

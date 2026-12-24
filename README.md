@@ -32,6 +32,8 @@ The installer and a no-install version land in `app/dist`. They aren't signed, s
 - **Instruments:** multimeter, oscilloscope, function generator and bench supply.
 - **Code editor:** readable error messages, pause points, stepping, a serial monitor and a graph.
 - **Real circuit maths:** currents and voltages are solved, so a missing resistor burns out the LED and a floating pin reads random values.
+- **Clear settings:** click a part or wire and its settings open at the top right. The **?** there says what it does and how to wire it.
+- **Live readings:** while it runs, point at any pin or wire to see its voltage, or click a part to see its current.
 - **Tidy wiring:** click two pins and the wire takes the shortest clean path, with up to five route shapes to pick from. Printed labels stay readable where a wire crosses them.
 - **Smart wire colours:** wires to the same part share a colour, so an LCD's signal wires all come out orange. Power stays red and ground black unless you turn that off. Pick any of 24 named colours, or your own, for one wire or a whole group.
 - **Your look:** 8 themes and 8 canvas backgrounds, from plain to graph paper, blueprint and cutting mat.
@@ -69,7 +71,7 @@ Always check a circuit on real hardware before relying on it.
 | --- | --- |
 | Click a pin, then another | Add a wire |
 | Drag a wire | Slide it. Its ends stay plugged in |
-| Click a wire | Add a point you can drag |
+| Click a wire | See its colour and path, and add a point you can drag |
 | Drag a point | Bend it. It snaps straight when it lines up |
 | Drag an end | Plug it in somewhere else |
 | Tab | Try the next route shape |
@@ -85,10 +87,15 @@ Always check a circuit on real hardware before relying on it.
 | R | Rotate |
 | Ctrl+C, Ctrl+V | Copy, paste |
 | Ctrl+D | Duplicate |
+| Shift+drag, Shift+click | Select several parts |
+| Ctrl+A | Select everything |
+| Arrow keys | Nudge |
+| Right-click | Menu for a part, wire or empty space |
 | Delete | Delete |
 | F | Fit to screen |
 | 1 to 9, 0 | Colour of the selected wire |
 | F8, F10 | Continue, step (when paused) |
+| ? | Help and shortcuts |
 
 ## Develop
 
@@ -104,6 +111,7 @@ npm run build   # rebuilds TrayTable.html and index.html
 | `src/lang.js` | Sketch compiler |
 | `src/sim.js` | Circuit solver and runtime |
 | `src/parts.js` | Parts: pins and electrical behaviour, boards and chips |
+| `src/help.js` | What each part is for and how to wire it |
 | `src/art.js` | What each part looks like and how it moves |
 | `src/icons.js` | Drawings built from `icons/` by `node tools/icons.js` |
 | `src/route.js`, `src/wires.js` | Wire paths, colours and grouping |
